@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>登录 - 打地鼠游戏</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Microsoft YaHei', 'Arial', sans-serif;
+            /* 流动的幻想风格 - 暖色渐变背景 */
+            background: linear-gradient(135deg, #ffeaa7 0%, #fdcb6e 25%, #e17055 50%, #d63031 75%, #e84393 100%);
+            background-size: 400% 400%;
+            background-attachment: fixed;
+            animation: gradientFlow 15s ease infinite;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            color: #2d3436;
+            position: relative;
+            overflow-x: hidden;
+        }
+        
+        /* 流动的背景动画 */
+        @keyframes gradientFlow {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        /* 背景装饰光效 */
+        body::before {
+            content: '';
+            position: fixed;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: 
+                radial-gradient(circle at 20% 30%, rgba(255, 255, 255, 0.3) 0%, transparent 50%),
+                radial-gradient(circle at 80% 70%, rgba(255, 192, 203, 0.3) 0%, transparent 50%);
+            animation: floatGlow 20s ease-in-out infinite;
+            pointer-events: none;
+            z-index: 0;
+        }
+        
+        @keyframes floatGlow {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            33% { transform: translate(30px, -30px) rotate(120deg); }
+            66% { transform: translate(-30px, 30px) rotate(240deg); }
+        }
+
+        .login-container {
+            /* 流动的幻想风格 - 拟物化纹理 */
+            background: rgba(255, 255, 255, 0.95);
+            background-blend-mode: overlay;
+            position: relative;
+            padding: 40px;
+            max-width: 400px;
+            width: 100%;
+            z-index: 1;
+            /* 不规则曲线边框效果 */
+            clip-path: polygon(
+                0% 3%, 3% 0%, 7% 2%, 10% 0%, 
+                15% 3%, 20% 1%, 25% 3%, 30% 0%,
+                35% 2%, 40% 0%, 45% 3%, 50% 1%,
+                55% 3%, 60% 0%, 65% 2%, 70% 0%,
+                75% 3%, 80% 1%, 85% 3%, 90% 0%,
+                95% 2%, 97% 0%, 100% 3%,
+                100% 97%, 97% 100%, 95% 98%, 90% 100%,
+                85% 97%, 80% 99%, 75% 97%, 70% 100%,
+                65% 98%, 60% 100%, 55% 97%, 50% 99%,
+                45% 97%, 40% 100%, 35% 98%, 30% 100%,
+                25% 97%, 20% 99%, 15% 97%, 10% 100%,
+                7% 98%, 3% 100%, 0% 97%
+            );
+            /* 动态发光边框 */
+            box-shadow: 
+                0 0 30px rgba(255, 182, 193, 0.5),
+                0 0 60px rgba(255, 192, 203, 0.3),
+                0 0 90px rgba(255, 182, 193, 0.2),
+                inset 0 0 30px rgba(255, 255, 255, 0.3);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            animation: containerGlow 3s ease-in-out infinite;
+        }
+        
+        @keyframes containerGlow {
+            0%, 100% {
+                box-shadow: 
+                    0 0 30px rgba(255, 182, 193, 0.5),
+                    0 0 60px rgba(255, 192, 203, 0.3),
+                    0 0 90px rgba(255, 182, 193, 0.2),
+                    inset 0 0 30px rgba(255, 255, 255, 0.3);
+            }
+            50% {
+                box-shadow: 
+                    0 0 40px rgba(255, 182, 193, 0.7),
+                    0 0 80px rgba(255, 192, 203, 0.5),
+                    0 0 120px rgba(255, 182, 193, 0.3),
+                    inset 0 0 40px rgba(255, 255, 255, 0.4);
+            }
+        }
+
+        .login-title {
+            text-align: center;
+            font-size: 2.2em;
+            background: linear-gradient(135deg, #e17055 0%, #d63031 50%, #e84393 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 30px;
+            font-weight: 700;
+            text-shadow: 0 0 30px rgba(225, 112, 85, 0.5);
+            position: relative;
+            animation: titleShimmer 3s ease-in-out infinite;
+        }
+        
+        @keyframes titleShimmer {
+            0%, 100% { filter: brightness(1); }
+            50% { filter: brightness(1.2); }
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #2d3436;
+            font-weight: 600;
+            font-size: 0.95em;
+            text-shadow: 0 1px 2px rgba(255, 255, 255, 0.8);
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 14px 16px;
+            background: rgba(255, 255, 255, 0.9);
+            border: 2px solid rgba(225, 112, 85, 0.3);
+            border-radius: 15px 8px 18px 12px / 12px 18px 8px 15px;
+            font-size: 1em;
+            color: #2d3436;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 
+                0 2px 10px rgba(0, 0, 0, 0.1),
+                inset 0 1px 3px rgba(255, 255, 255, 0.6),
+                inset 0 -1px 3px rgba(0, 0, 0, 0.05);
+            position: relative;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #e17055;
+            background: rgba(255, 255, 255, 1);
+            box-shadow: 
+                0 0 0 4px rgba(225, 112, 85, 0.2),
+                0 4px 20px rgba(225, 112, 85, 0.3),
+                inset 0 1px 3px rgba(255, 255, 255, 0.8),
+                inset 0 -1px 3px rgba(0, 0, 0, 0.05);
+            transform: translateY(-2px);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 14px 20px;
+            background: linear-gradient(135deg, #e17055 0%, #d63031 100%);
+            color: white;
+            border: none;
+            border-radius: 15px 8px 18px 12px / 12px 18px 8px 15px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            margin-top: 10px;
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.3);
+            box-shadow: 
+                0 4px 15px rgba(214, 48, 49, 0.4),
+                inset 0 2px 5px rgba(255, 255, 255, 0.3),
+                inset 0 -2px 5px rgba(0, 0, 0, 0.2),
+                0 0 20px rgba(214, 48, 49, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(
+                45deg,
+                transparent 30%,
+                rgba(255, 255, 255, 0.4) 50%,
+                transparent 70%
+            );
+            transform: translateX(-100%) translateY(-100%) rotate(45deg);
+            transition: transform 0.6s;
+        }
+        
+        .btn:hover::before {
+            transform: translateX(100%) translateY(100%) rotate(45deg);
+        }
+
+        .btn:hover {
+            transform: translateY(-3px) scale(1.02);
+            background: linear-gradient(135deg, #d63031 0%, #e84393 100%);
+            box-shadow: 
+                0 8px 25px rgba(214, 48, 49, 0.5),
+                inset 0 2px 5px rgba(255, 255, 255, 0.4),
+                inset 0 -2px 5px rgba(0, 0, 0, 0.2),
+                0 0 30px rgba(214, 48, 49, 0.5);
+        }
+
+        .btn:active {
+            transform: translateY(-1px) scale(0.98);
+            box-shadow: 
+                0 2px 10px rgba(214, 48, 49, 0.3),
+                inset 0 2px 5px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #74b9ff 0%, #0984e3 100%);
+            box-shadow: 
+                0 4px 15px rgba(9, 132, 227, 0.4),
+                inset 0 2px 5px rgba(255, 255, 255, 0.3),
+                inset 0 -2px 5px rgba(0, 0, 0, 0.2),
+                0 0 20px rgba(9, 132, 227, 0.3);
+        }
+        
+        .btn-secondary:hover {
+            background: linear-gradient(135deg, #0984e3 0%, #74b9ff 100%);
+            box-shadow: 
+                0 8px 25px rgba(9, 132, 227, 0.5),
+                inset 0 2px 5px rgba(255, 255, 255, 0.4),
+                inset 0 -2px 5px rgba(0, 0, 0, 0.2),
+                0 0 30px rgba(9, 132, 227, 0.5);
+        }
+
+        .message {
+            padding: 14px 18px;
+            border-radius: 12px 6px 15px 10px / 10px 15px 6px 12px;
+            margin-bottom: 20px;
+            text-align: center;
+            display: none;
+            font-weight: 500;
+            box-shadow: 
+                0 2px 10px rgba(0, 0, 0, 0.15),
+                inset 0 1px 3px rgba(255, 255, 255, 0.5);
+            animation: messageSlideIn 0.3s ease-out;
+        }
+        
+        @keyframes messageSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message.error {
+            background: linear-gradient(135deg, rgba(248, 215, 218, 0.95) 0%, rgba(245, 198, 203, 0.95) 100%);
+            color: #721c24;
+            border: 2px solid rgba(220, 53, 69, 0.3);
+            display: block;
+        }
+
+        .message.success {
+            background: linear-gradient(135deg, rgba(212, 237, 218, 0.95) 0%, rgba(195, 230, 203, 0.95) 100%);
+            color: #155724;
+            border: 2px solid rgba(40, 167, 69, 0.3);
+            display: block;
+        }
+
+        .register-link {
+            text-align: center;
+            margin-top: 20px;
+            color: #2d3436;
+            font-weight: 500;
+        }
+
+        .register-link a {
+            color: #e17055;
+            text-decoration: none;
+            font-weight: 600;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+        
+        .register-link a::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: linear-gradient(90deg, #e17055 0%, #d63031 100%);
+            transition: width 0.3s ease;
+        }
+
+        .register-link a:hover {
+            color: #d63031;
+        }
+        
+        .register-link a:hover::after {
+            width: 100%;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <h1 class="login-title">🎯 打地鼠游戏</h1>
+        <div id="message" class="message"></div>
+        <form id="loginForm">
+            <div class="form-group">
+                <label for="username">用户名</label>
+                <input type="text" id="username" required autocomplete="username">
+            </div>
+            <div class="form-group">
+                <label for="password">密码</label>
+                <input type="password" id="password" required autocomplete="current-password">
+            </div>
+            <button type="submit" class="btn">登录</button>
+            <div class="register-link">
+                还没有账号？<a href="#" onclick="showRegister(); return false;">立即注册</a>
+            </div>
+        </form>
+        <form id="registerForm" style="display: none;">
+            <div class="form-group">
+                <label for="regUsername">用户名</label>
+                <input type="text" id="regUsername" required>
+            </div>
+            <div class="form-group">
+                <label for="regPassword">密码</label>
+                <input type="password" id="regPassword" required>
+            </div>
+            <div class="form-group">
+                <label for="regPasswordConfirm">确认密码</label>
+                <input type="password" id="regPasswordConfirm" required>
+            </div>
+            <button type="submit" class="btn">注册</button>
+            <button type="button" class="btn btn-secondary" onclick="showLogin()">返回登录</button>
+        </form>
+    </div>
+
+    <script>
+        // 用户数据存储在localStorage
+        const USERS_KEY = 'whackAMoleUsers';
+        const CURRENT_USER_KEY = 'whackAMoleCurrentUser';
+
+        // 初始化：创建默认管理员账户
+        function initUsers() {
+            const users = JSON.parse(localStorage.getItem(USERS_KEY) || '[]');
+            if (users.length === 0) {
+                // 创建默认管理员账户
+                users.push({
+                    username: 'admin',
+                    password: 'admin123', // 实际应用中应该使用哈希
+                    role: 'admin',
+                    createdAt: new Date().toISOString()
+                });
+                localStorage.setItem(USERS_KEY, JSON.stringify(users));
+            }
+            return users;
+        }
+
+        function showMessage(text, type) {
+            const messageEl = document.getElementById('message');
+            messageEl.textContent = text;
+            messageEl.className = `message ${type}`;
+            setTimeout(() => {
+                messageEl.className = 'message';
+            }, 3000);
+        }
+
+        function showRegister() {
+            document.getElementById('loginForm').style.display = 'none';
+            document.getElementById('registerForm').style.display = 'block';
+        }
+
+        function showLogin() {
+            document.getElementById('registerForm').style.display = 'none';
+            document.getElementById('loginForm').style.display = 'block';
+        }
+
+        // 注册
+        document.getElementById('registerForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const username = document.getElementById('regUsername').value.trim();
+            const password = document.getElementById('regPassword').value;
+            const passwordConfirm = document.getElementById('regPasswordConfirm').value;
+
+            // 验证用户名
+            if (!username) {
+                showMessage('用户名不能为空！', 'error');
+                return;
+            }
+
+            if (username.length < 3) {
+                showMessage('用户名长度至少3位！', 'error');
+                return;
+            }
+
+            if (username.length > 20) {
+                showMessage('用户名长度不能超过20位！', 'error');
+                return;
+            }
+
+            // 验证用户名格式（只允许字母、数字、下划线、中文）
+            const usernamePattern = /^[a-zA-Z0-9_\u4e00-\u9fa5]+$/;
+            if (!usernamePattern.test(username)) {
+                showMessage('用户名只能包含字母、数字、下划线和中文！', 'error');
+                return;
+            }
+
+            // 验证密码
+            if (password !== passwordConfirm) {
+                showMessage('两次输入的密码不一致！', 'error');
+                return;
+            }
+
+            if (password.length < 6) {
+                showMessage('密码长度至少6位！', 'error');
+                return;
+            }
+
+            const users = initUsers();
+            
+            // 检查用户名是否已存在（不区分大小写）
+            const existingUser = users.find(u => u.username.toLowerCase() === username.toLowerCase());
+            if (existingUser) {
+                showMessage('用户名已存在，请选择其他用户名！', 'error');
+                return;
+            }
+
+            // 创建新用户（普通用户）
+            users.push({
+                username: username,
+                password: password, // 实际应用中应该使用哈希
+                role: 'user',
+                createdAt: new Date().toISOString(),
+                progress: {
+                    currentLevel: 1,
+                    unlockedOutfits: [],
+                    scores: {}
+                }
+            });
+
+            localStorage.setItem(USERS_KEY, JSON.stringify(users));
+            showMessage('注册成功！请登录', 'success');
+            setTimeout(() => {
+                showLogin();
+            }, 1500);
+        });
+
+        // 登录
+        document.getElementById('loginForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value;
+
+            const users = initUsers();
+            const user = users.find(u => u.username === username && u.password === password);
+
+            if (!user) {
+                showMessage('用户名或密码错误！', 'error');
+                return;
+            }
+
+            // 保存当前用户信息
+            localStorage.setItem(CURRENT_USER_KEY, JSON.stringify({
+                username: user.username,
+                role: user.role
+            }));
+
+            showMessage('登录成功！正在跳转...', 'success');
+            
+            // 根据角色跳转
+            setTimeout(() => {
+                if (user.role === 'admin') {
+                    window.location.href = 'admin-game-config.html';
+                } else {
+                    window.location.href = 'whack-a-mole.html';
+                }
+            }, 1000);
+        });
+
+        // 检查是否已登录
+        const currentUser = JSON.parse(localStorage.getItem(CURRENT_USER_KEY) || 'null');
+        if (currentUser) {
+            if (currentUser.role === 'admin') {
+                window.location.href = 'admin-game-config.html';
+            } else {
+                window.location.href = 'whack-a-mole.html';
+            }
+        }
+
+        // 初始化用户数据
+        initUsers();
+    </script>
+</body>
+</html>
+

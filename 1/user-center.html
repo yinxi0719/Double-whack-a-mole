@@ -1,0 +1,2834 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>个人中心 - 打地鼠游戏</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Microsoft YaHei', 'Arial', sans-serif;
+            /* 流动的幻想 - 暖色渐变背景 */
+            background: linear-gradient(135deg, #ffeaa7 0%, #fdcb6e 25%, #e17055 50%, #d63031 75%, #e84393 100%);
+            background-size: 400% 400%;
+            background-attachment: fixed;
+            animation: gradientFlow 15s ease infinite;
+            min-height: 100vh;
+            padding: 20px;
+            color: #2d3436;
+            position: relative;
+            overflow-x: hidden;
+        }
+        
+        @keyframes gradientFlow {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        /* 背景装饰光效 */
+        body::before {
+            content: '';
+            position: fixed;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: 
+                radial-gradient(circle at 20% 30%, rgba(255, 255, 255, 0.3) 0%, transparent 50%),
+                radial-gradient(circle at 80% 70%, rgba(255, 192, 203, 0.3) 0%, transparent 50%);
+            animation: floatGlow 20s ease-in-out infinite;
+            pointer-events: none;
+            z-index: -1;
+        }
+        
+        @keyframes floatGlow {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            33% { transform: translate(30px, -30px) rotate(120deg); }
+            66% { transform: translate(-30px, 30px) rotate(240deg); }
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            /* 暖色半透明背景 + 纹理效果直接合并 */
+            background: 
+                repeating-linear-gradient(
+                    0deg,
+                    transparent,
+                    transparent 2px,
+                    rgba(255, 255, 255, 0.03) 2px,
+                    rgba(255, 255, 255, 0.03) 4px
+                ),
+                repeating-linear-gradient(
+                    90deg,
+                    transparent,
+                    transparent 2px,
+                    rgba(0, 0, 0, 0.02) 2px,
+                    rgba(0, 0, 0, 0.02) 4px
+                ),
+                linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(255, 250, 240, 0.95) 100%);
+            position: relative;
+            padding: 30px;
+            z-index: 1;
+            /* 使用 border-radius 代替 clip-path，避免裁剪问题 */
+            border-radius: 30px;
+            /* 动态发光边框 */
+            box-shadow: 
+                0 0 30px rgba(255, 182, 193, 0.5),
+                0 0 60px rgba(255, 192, 203, 0.3),
+                0 0 90px rgba(255, 182, 193, 0.2),
+                inset 0 0 30px rgba(255, 255, 255, 0.3);
+            animation: containerGlow 3s ease-in-out infinite;
+            backdrop-filter: blur(10px);
+        }
+        
+        @keyframes containerGlow {
+            0%, 100% {
+                box-shadow: 
+                    0 0 30px rgba(255, 182, 193, 0.5),
+                    0 0 60px rgba(255, 192, 203, 0.3),
+                    0 0 90px rgba(255, 182, 193, 0.2),
+                    inset 0 0 30px rgba(255, 255, 255, 0.3);
+            }
+            50% {
+                box-shadow: 
+                    0 0 40px rgba(255, 182, 193, 0.7),
+                    0 0 80px rgba(255, 192, 203, 0.5),
+                    0 0 120px rgba(255, 182, 193, 0.3),
+                    inset 0 0 40px rgba(255, 255, 255, 0.4);
+            }
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            padding-bottom: 20px;
+            position: relative;
+            border-bottom: none;
+            background: #fff !important;
+            border-radius: 20px;
+            box-shadow: 0 4px 20px rgba(255, 182, 193, 0.2);
+            z-index: 1000 !important;
+            isolation: isolate;
+            overflow: visible;
+        }
+        
+        .header::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60%;
+            height: 3px;
+            background: linear-gradient(90deg, 
+                transparent 0%, 
+                rgba(255, 182, 193, 0.8) 20%, 
+                rgba(255, 192, 203, 0.8) 50%, 
+                rgba(255, 182, 193, 0.8) 80%, 
+                transparent 100%);
+            border-radius: 50px;
+            animation: shimmer 2s ease-in-out infinite;
+            z-index: 10001;
+        }
+        
+        @keyframes shimmer {
+            0%, 100% { opacity: 0.6; transform: translateX(-50%) scaleX(1); }
+            50% { opacity: 1; transform: translateX(-50%) scaleX(1.1); }
+        }
+
+        .header h1 {
+            color: #d63031 !important;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            font-weight: 700;
+            text-shadow: 
+                0 0 10px rgba(255, 182, 193, 0.5),
+                0 0 20px rgba(255, 192, 203, 0.3),
+                2px 2px 4px rgba(0, 0, 0, 0.2);
+            position: relative;
+            display: inline-block;
+            animation: titleFloat 3s ease-in-out infinite;
+            z-index: 10002 !important;
+            background: transparent !important;
+            transform: translateZ(0);
+            opacity: 1 !important;
+        }
+        
+        .header p {
+            position: relative;
+            z-index: 10002 !important;
+            color: #2d3436 !important;
+            font-weight: 500;
+            background: transparent !important;
+            transform: translateZ(0);
+            opacity: 1 !important;
+        }
+        
+        @keyframes titleFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            position: relative;
+            z-index: 2;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            background: linear-gradient(135deg, #e17055 0%, #d63031 100%);
+            color: white;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            font-weight: 600;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 
+                0 4px 15px rgba(214, 48, 49, 0.4),
+                inset 0 1px 0 rgba(255, 255, 255, 0.2);
+        }
+        
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+        
+        .btn:active::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px) scale(1.05);
+            background: linear-gradient(135deg, #f39c12 0%, #e74c3c 100%);
+            box-shadow: 
+                0 8px 25px rgba(214, 48, 49, 0.6),
+                0 0 20px rgba(255, 182, 193, 0.4),
+                inset 0 1px 0 rgba(255, 255, 255, 0.3);
+        }
+        
+        .btn:active {
+            transform: translateY(-1px) scale(0.98);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #74b9ff 0%, #0984e3 100%);
+        }
+        
+        .btn-secondary:hover {
+            background: linear-gradient(135deg, #a29bfe 0%, #6c5ce7 100%);
+            box-shadow: 
+                0 8px 25px rgba(108, 92, 231, 0.6),
+                0 0 20px rgba(162, 155, 254, 0.4),
+                inset 0 1px 0 rgba(255, 255, 255, 0.3);
+        }
+
+        .section {
+            margin-bottom: 30px;
+            padding: 25px;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.9) 0%, rgba(255, 250, 240, 0.9) 100%);
+            border: none;
+            border-radius: 25px;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+            box-shadow: 
+                0 8px 32px rgba(255, 182, 193, 0.3),
+                inset 0 1px 0 rgba(255, 255, 255, 0.5);
+            z-index: 2;
+        }
+        
+        .section::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255, 192, 203, 0.1) 0%, transparent 70%);
+            animation: sectionGlow 4s ease-in-out infinite;
+            pointer-events: none;
+            z-index: 0;
+        }
+        
+        @keyframes sectionGlow {
+            0%, 100% { transform: translate(0, 0) scale(1); opacity: 0.5; }
+            50% { transform: translate(20px, 20px) scale(1.1); opacity: 0.8; }
+        }
+        
+        .section:hover {
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: 
+                0 12px 40px rgba(255, 182, 193, 0.5),
+                0 0 30px rgba(255, 192, 203, 0.3),
+                inset 0 1px 0 rgba(255, 255, 255, 0.6);
+        }
+
+        .section h2 {
+            color: #d63031;
+            margin-bottom: 20px;
+            font-weight: 700;
+            text-shadow: 
+                0 0 10px rgba(255, 182, 193, 0.4),
+                1px 1px 2px rgba(0, 0, 0, 0.1);
+            position: relative;
+            z-index: 1;
+        }
+
+        .outfits-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 20px;
+        }
+
+        .outfit-card {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(255, 250, 240, 0.95) 100%);
+            border: none;
+            border-radius: 20px;
+            padding: 15px;
+            text-align: center;
+            box-shadow: 
+                0 4px 20px rgba(255, 182, 193, 0.3),
+                inset 0 1px 0 rgba(255, 255, 255, 0.5);
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .outfit-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+            transition: left 0.5s;
+        }
+        
+        .outfit-card:hover::before {
+            left: 100%;
+        }
+
+        .outfit-card:hover {
+            transform: translateY(-8px) rotate(2deg) scale(1.05);
+            box-shadow: 
+                0 8px 30px rgba(255, 182, 193, 0.6),
+                0 0 25px rgba(255, 192, 203, 0.4),
+                inset 0 1px 0 rgba(255, 255, 255, 0.6);
+        }
+
+        .outfit-card.selected {
+            border: 3px solid #d63031;
+            box-shadow: 
+                0 0 0 5px rgba(214, 48, 49, 0.2),
+                0 8px 30px rgba(255, 182, 193, 0.6),
+                0 0 25px rgba(255, 192, 203, 0.4);
+            animation: selectedPulse 2s ease-in-out infinite;
+        }
+        
+        @keyframes selectedPulse {
+            0%, 100% { box-shadow: 
+                0 0 0 5px rgba(214, 48, 49, 0.2),
+                0 8px 30px rgba(255, 182, 193, 0.6),
+                0 0 25px rgba(255, 192, 203, 0.4);
+            }
+            50% { box-shadow: 
+                0 0 0 8px rgba(214, 48, 49, 0.3),
+                0 8px 30px rgba(255, 182, 193, 0.8),
+                0 0 35px rgba(255, 192, 203, 0.6);
+            }
+        }
+
+        .outfit-card img {
+            width: 100%;
+            height: 150px;
+            object-fit: contain;
+            margin-bottom: 10px;
+            border-radius: 5px;
+        }
+
+        .outfit-card .outfit-name {
+            font-weight: 700;
+            color: #d63031;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+            position: relative;
+            z-index: 1;
+        }
+
+        .progress-item {
+            padding: 15px 20px;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(255, 250, 240, 0.95) 100%);
+            border-radius: 15px;
+            margin-bottom: 15px;
+            box-shadow: 
+                0 4px 15px rgba(255, 182, 193, 0.2),
+                inset 0 1px 0 rgba(255, 255, 255, 0.5);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .progress-item::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            width: 0;
+            background: linear-gradient(90deg, rgba(255, 182, 193, 0.3), rgba(255, 192, 203, 0.2));
+            transition: width 0.5s ease;
+        }
+        
+        .progress-item:hover {
+            transform: translateX(5px);
+            box-shadow: 
+                0 6px 20px rgba(255, 182, 193, 0.4),
+                inset 0 1px 0 rgba(255, 255, 255, 0.6);
+        }
+        
+        .progress-item:hover::before {
+            width: 100%;
+        }
+
+        .progress-item strong {
+            color: #d63031;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+            position: relative;
+            z-index: 1;
+        }
+        
+        .leaderboard-item {
+            padding: 18px 20px;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(255, 250, 240, 0.95) 100%);
+            border-radius: 20px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+            box-shadow: 
+                0 4px 15px rgba(255, 182, 193, 0.2),
+                inset 0 1px 0 rgba(255, 255, 255, 0.5);
+        }
+        
+        .leaderboard-item::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            width: 4px;
+            background: linear-gradient(180deg, #d63031, #e17055);
+            transform: scaleY(0);
+            transition: transform 0.3s ease;
+        }
+        
+        .leaderboard-item:hover {
+            transform: translateX(8px) scale(1.02);
+            box-shadow: 
+                0 6px 25px rgba(255, 182, 193, 0.4),
+                0 0 20px rgba(255, 192, 203, 0.2),
+                inset 0 1px 0 rgba(255, 255, 255, 0.6);
+        }
+        
+        .leaderboard-item:hover::before {
+            transform: scaleY(1);
+        }
+        
+        .leaderboard-rank {
+            font-size: 1.8em;
+            font-weight: 700;
+            color: #d63031;
+            min-width: 50px;
+            text-align: center;
+            text-shadow: 
+                0 0 10px rgba(255, 182, 193, 0.5),
+                1px 1px 2px rgba(0, 0, 0, 0.1);
+            position: relative;
+            z-index: 1;
+        }
+        
+        .leaderboard-rank.top1 {
+            color: #f39c12;
+            text-shadow: 
+                0 0 15px rgba(243, 156, 18, 0.6),
+                0 0 25px rgba(255, 193, 7, 0.4),
+                1px 1px 2px rgba(0, 0, 0, 0.1);
+        }
+        
+        .leaderboard-rank.top2 {
+            color: #95a5a6;
+            text-shadow: 
+                0 0 12px rgba(149, 165, 166, 0.5),
+                1px 1px 2px rgba(0, 0, 0, 0.1);
+        }
+        
+        .leaderboard-rank.top3 {
+            color: #e67e22;
+            text-shadow: 
+                0 0 12px rgba(230, 126, 34, 0.5),
+                1px 1px 2px rgba(0, 0, 0, 0.1);
+        }
+        
+        .leaderboard-user {
+            flex: 1;
+        }
+        
+        .leaderboard-username {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 5px;
+        }
+        
+        .leaderboard-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 10px;
+            flex: 2;
+        }
+        
+        .leaderboard-stat {
+            text-align: center;
+            padding: 12px;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.8) 0%, rgba(255, 250, 240, 0.8) 100%);
+            border: none;
+            border-radius: 15px;
+            transition: all 0.3s ease;
+            box-shadow: 
+                0 2px 10px rgba(255, 182, 193, 0.2),
+                inset 0 1px 0 rgba(255, 255, 255, 0.5);
+        }
+        
+        .leaderboard-stat:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 
+                0 4px 15px rgba(255, 182, 193, 0.4),
+                0 0 15px rgba(255, 192, 203, 0.2),
+                inset 0 1px 0 rgba(255, 255, 255, 0.6);
+        }
+        
+        .leaderboard-stat-label {
+            font-size: 0.85em;
+            color: #d63031;
+            margin-bottom: 5px;
+            font-weight: 600;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+        }
+        
+        .leaderboard-stat-value {
+            font-size: 1.3em;
+            font-weight: 700;
+            color: #e17055;
+            text-shadow: 
+                0 0 10px rgba(255, 182, 193, 0.4),
+                1px 1px 2px rgba(0, 0, 0, 0.1);
+        }
+        
+        .current-user {
+            background: linear-gradient(135deg, rgba(214, 48, 49, 0.3) 0%, rgba(225, 112, 85, 0.2) 100%);
+            border: 2px solid rgba(214, 48, 49, 0.5);
+            box-shadow: 
+                0 0 20px rgba(214, 48, 49, 0.4),
+                inset 0 1px 0 rgba(255, 255, 255, 0.3);
+        }
+        
+        .current-user .leaderboard-username,
+        .current-user .leaderboard-stat-label {
+            color: #c9d1d9;
+        }
+        
+        .current-user .leaderboard-stat-value {
+            color: #3fb950;
+            text-shadow: 0 0 10px rgba(63, 185, 80, 0.3);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎯 个人中心</h1>
+            <p>欢迎，<span id="username"></span>！</p>
+        </div>
+
+        <div class="nav-buttons">
+            <a href="whack-a-mole.html" class="btn">返回游戏</a>
+            <button class="btn" onclick="showSection('profile')">个人中心</button>
+            <button class="btn" onclick="showSection('leaderboard')">排行榜</button>
+            <button class="btn btn-secondary" onclick="logout()">退出登录</button>
+        </div>
+        
+        <!-- 个人中心内容 -->
+        <div id="profileSection">
+
+        <div class="section">
+            <h2>💰 我的积分</h2>
+            <div style="padding: 20px; background: white; border-radius: 10px; text-align: center;">
+                <div style="font-size: 2em; color: #667eea; font-weight: bold; margin-bottom: 10px;">
+                    <span id="totalPoints">0</span> 分
+                </div>
+                <p style="color: #666;">剩余可用积分（总积分 - 已兑换消耗）</p>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>👤 我的角色</h2>
+            <div style="padding: 20px; background: white; border-radius: 10px; text-align: center;">
+                <div id="myCharacterPreview" style="display: inline-block; position: relative; width: 120px; height: 150px; margin: 0 auto;">
+                    <!-- 角色将在这里动态渲染 -->
+                </div>
+                <p style="color: #666; margin-top: 15px;">在衣橱中为角色换装</p>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>🎁 积分兑换</h2>
+            <div id="rewardsShop" class="outfits-grid">
+                <p>暂无可用奖励</p>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>👕 我的衣柜</h2>
+            <div style="margin-bottom: 20px;">
+                <h3>衣服/套装</h3>
+                <div id="outfitsGrid" class="outfits-grid">
+                    <p>暂无解锁的衣服</p>
+                </div>
+            </div>
+            <div style="margin-top: 30px;">
+                <h3>饰品</h3>
+                <div id="accessoriesGrid" class="outfits-grid">
+                    <p>暂无解锁的饰品</p>
+                </div>
+            </div>
+            <div style="margin-top: 30px; padding: 15px; background: white; border-radius: 10px;">
+                <h3>当前装备</h3>
+                <div id="currentEquipment">
+                    <p>未装备任何物品</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>🔊 音效选择</h2>
+            <div id="soundsGrid" class="outfits-grid">
+                <p>暂无解锁的音效</p>
+            </div>
+            <div style="margin-top: 20px; padding: 15px; background: white; border-radius: 10px;">
+                <h3>当前音效</h3>
+                <div id="currentSound">
+                    <p>使用默认音效</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>🏆 我的成就</h2>
+            <div style="margin-bottom: 30px;">
+                <h3 style="color: #667eea; margin-bottom: 15px;">关卡成就</h3>
+                <div id="levelAchievementsDisplay" class="outfits-grid">
+                    <p>暂无关卡成就</p>
+                </div>
+            </div>
+            <div>
+                <h3 style="color: #667eea; margin-bottom: 15px;">总成就</h3>
+                <div id="globalAchievementsDisplay" class="outfits-grid">
+                    <p>暂无总成就</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 关系类型选择模态窗口 -->
+        <div id="relationshipModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.5); z-index: 10000; align-items: center; justify-content: center;" onclick="if(event.target === this) closeRelationshipModal()">
+            <div style="background: white; border-radius: 15px; padding: 30px; max-width: 600px; width: 90%; max-height: 80vh; overflow-y: auto; box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3); position: relative;" onclick="event.stopPropagation()">
+                <button onclick="closeRelationshipModal()" style="position: absolute; top: 15px; right: 15px; background: none; border: none; font-size: 24px; color: #999; cursor: pointer; width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; border-radius: 50%; transition: all 0.3s;" onmouseover="this.style.background='#f0f0f0'; this.style.color='#667eea';" onmouseout="this.style.background='none'; this.style.color='#999';">×</button>
+                <h3 style="margin-bottom: 20px; color: #667eea; text-align: center; font-size: 1.5em;">选择关系类型</h3>
+                <div id="relationshipOptions" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 15px; margin-bottom: 20px;">
+                    <!-- 关系类型按钮将在这里动态生成 -->
+                </div>
+                <div style="text-align: center;">
+                    <button class="btn" onclick="closeRelationshipModal()" style="background: #6c757d; color: white; padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer;">取消</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>👥 好友管理</h2>
+            <div style="margin-bottom: 20px;">
+                <div style="display: flex; gap: 10px; margin-bottom: 15px;">
+                    <input type="text" id="searchUsername" placeholder="搜索用户名..." style="flex: 1; padding: 10px; border: 1px solid #ddd; border-radius: 5px;">
+                    <button class="btn" onclick="searchUser()">搜索</button>
+                </div>
+                <div id="searchResult" style="display: none; padding: 15px; background: white; border-radius: 10px; margin-bottom: 15px;"></div>
+            </div>
+            
+            <div style="margin-bottom: 20px;">
+                <h3 style="margin-bottom: 10px; color: #667eea;">好友请求</h3>
+                <div id="friendRequests" style="padding: 15px; background: white; border-radius: 10px;">
+                    <p>暂无好友请求</p>
+                </div>
+            </div>
+            
+            <div>
+                <h3 style="margin-bottom: 10px; color: #667eea;">我的好友 (<span id="friendsCount">0</span>)</h3>
+                <div id="friendsList" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 15px;">
+                    <p>暂无好友</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>📊 游戏进度</h2>
+            <div id="progressList">
+                <p>暂无游戏记录</p>
+            </div>
+        </div>
+        </div>
+        
+        <!-- 排行榜内容 -->
+        <div id="leaderboardSection" style="display: none;">
+            <div class="section">
+                <h2>🏆 排行榜</h2>
+                
+                <div style="margin-bottom: 20px;">
+                    <div style="display: flex; gap: 10px; margin-bottom: 15px; flex-wrap: wrap;">
+                        <button class="btn" onclick="showLeaderboard('total')" id="btnTotalLeaderboard" style="background: #667eea;">总排行榜</button>
+                        <button class="btn" onclick="showLeaderboard('friends')" id="btnFriendsLeaderboard" style="background: #6c757d;">好友排行榜</button>
+                    </div>
+                    
+                    <div style="display: flex; gap: 10px; margin-bottom: 15px; flex-wrap: wrap;">
+                        <label style="display: flex; align-items: center; gap: 5px;">
+                            <input type="radio" name="sortType" value="totalScore" checked onchange="updateLeaderboard()">
+                            <span>总积分</span>
+                        </label>
+                        <label style="display: flex; align-items: center; gap: 5px;">
+                            <input type="radio" name="sortType" value="levelScore" onchange="updateLeaderboard()">
+                            <span>关卡积分</span>
+                        </label>
+                        <label style="display: flex; align-items: center; gap: 5px;">
+                            <input type="radio" name="sortType" value="friendsCount" onchange="updateLeaderboard()">
+                            <span>好友数</span>
+                        </label>
+                        <label style="display: flex; align-items: center; gap: 5px;">
+                            <input type="radio" name="sortType" value="collectedItems" onchange="updateLeaderboard()">
+                            <span>收集数</span>
+                        </label>
+                        <label style="display: flex; align-items: center; gap: 5px;">
+                            <input type="radio" name="sortType" value="achievementsCount" onchange="updateLeaderboard()">
+                            <span>成就数</span>
+                        </label>
+                    </div>
+                </div>
+                
+                <div id="leaderboardContent" style="background: white; border-radius: 10px; padding: 20px;">
+                    <p>请选择排行榜类型</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 检查登录状态
+        const currentUser = JSON.parse(localStorage.getItem('whackAMoleCurrentUser') || 'null');
+        if (!currentUser) {
+            window.location.href = 'login.html';
+        }
+
+        // 显示用户名
+        document.getElementById('username').textContent = currentUser.username;
+
+        // 加载用户数据
+        function loadUserData() {
+            const users = JSON.parse(localStorage.getItem('whackAMoleUsers') || '[]');
+            const user = users.find(u => u.username === currentUser.username);
+            
+            // 计算总积分和剩余积分
+            const totalEarnedPoints = user ? calculateTotalPoints(user.progress?.scores || {}) : 0;
+            const remainingPoints = user ? calculateRemainingPoints(user.progress?.scores || {}, user.progress?.unlockedItems || []) : 0;
+            
+            // 显示剩余积分（总积分减去已兑换消耗）
+            document.getElementById('totalPoints').textContent = remainingPoints;
+            
+            // 显示积分兑换商店（使用总积分来判断是否可以兑换）
+            displayRewardsShop(totalEarnedPoints, user?.progress?.unlockedItems || []);
+            
+            if (user) {
+                
+                if (user.progress) {
+                    const unlockedItems = user.progress.unlockedItems || [];
+                    
+                    // 从关卡配置中获取完整的奖励数据（包括file）
+                    const levels = JSON.parse(localStorage.getItem('gameLevels') || '[]');
+                    const itemsWithFiles = unlockedItems.map(item => {
+                        // 从关卡配置中查找对应的奖励，获取完整的file数据
+                        const level = levels.find(l => String(l.id) === String(item.levelId));
+                        if (level && level.config) {
+                            let rewards = [];
+                            if (level.config.reward && !Array.isArray(level.config.reward)) {
+                                rewards = [level.config.reward];
+                            } else if (level.config.rewards && Array.isArray(level.config.rewards)) {
+                                rewards = level.config.rewards;
+                            }
+                            
+                            const reward = rewards.find(r => r.name === item.name);
+                            if (reward) {
+                                // 合并奖励数据，使用关卡配置中的file
+                                return { ...item, file: reward.file };
+                            }
+                        }
+                        return item;
+                    });
+                    
+                    // 分离衣服、饰品、音效
+                    const outfits = itemsWithFiles.filter(item => item.type === 'outfit');
+                    const accessories = itemsWithFiles.filter(item => item.type === 'accessory');
+                    const sounds = itemsWithFiles.filter(item => item.type === 'sound');
+                    
+                    // 显示解锁的物品
+                    displayOutfits(outfits);
+                    displayAccessories(accessories);
+                    displaySounds(sounds);
+                    
+                    // 显示当前装备
+                    displayCurrentEquipment(user.progress.equippedItems || {});
+                    
+                    // 显示当前音效
+                    displayCurrentSound(user.progress.selectedSound);
+                    
+                    // 显示游戏进度
+                    displayProgress(user.progress.scores || {});
+                    
+                    // 显示成就
+                    displayAchievements(user.progress.achievements || { levelAchievements: {}, globalAchievements: [] });
+                    
+                    // 显示角色形象
+                    renderMyCharacter(user.progress.equippedItems || {});
+                }
+            }
+            
+            // 加载好友数据
+            loadFriends();
+            loadFriendRequests();
+        }
+        
+        // 渲染我的角色形象
+        function renderMyCharacter(equippedItems) {
+            const container = document.getElementById('myCharacterPreview');
+            if (!container) return;
+            
+            container.innerHTML = '';
+            
+            // 创建角色容器
+            const characterDiv = document.createElement('div');
+            characterDiv.className = 'character-preview';
+            
+            // 创建角色元素
+            const character = document.createElement('div');
+            character.className = 'character';
+            
+            // 检查是否有角色图片（从关卡配置中获取）
+            const levels = JSON.parse(localStorage.getItem('gameLevels') || '[]');
+            let characterImage = null;
+            if (levels.length > 0 && levels[0].config && levels[0].config.character && levels[0].config.character.image) {
+                characterImage = levels[0].config.character.image;
+            }
+            
+            if (characterImage) {
+                const img = document.createElement('img');
+                img.className = 'character-image';
+                img.src = characterImage;
+                img.onload = () => {
+                    character.classList.add('has-image');
+                };
+                img.onerror = () => {
+                    character.classList.remove('has-image');
+                };
+                character.appendChild(img);
+            }
+            
+            // 创建基础身体部分
+            const head = document.createElement('div');
+            head.className = 'character-head';
+            character.appendChild(head);
+            
+            const body = document.createElement('div');
+            body.className = 'character-body';
+            character.appendChild(body);
+            
+            const arms = document.createElement('div');
+            arms.className = 'character-arms';
+            const leftArm = document.createElement('div');
+            leftArm.className = 'character-arm left';
+            const rightArm = document.createElement('div');
+            rightArm.className = 'character-arm right';
+            arms.appendChild(leftArm);
+            arms.appendChild(rightArm);
+            character.appendChild(arms);
+            
+            const legs = document.createElement('div');
+            legs.className = 'character-legs';
+            const leftLeg = document.createElement('div');
+            leftLeg.className = 'character-leg left';
+            const rightLeg = document.createElement('div');
+            rightLeg.className = 'character-leg right';
+            legs.appendChild(leftLeg);
+            legs.appendChild(rightLeg);
+            character.appendChild(legs);
+            
+            // 应用用户装备
+            applyEquipmentToCharacter(character, equippedItems);
+            
+            characterDiv.appendChild(character);
+            container.appendChild(characterDiv);
+        }
+        
+        // 应用装备到角色（通用函数，用于我的角色和好友角色）
+        function applyEquipmentToCharacter(characterElement, equippedItems) {
+            // 清除之前的装备层
+            const existingLayers = characterElement.querySelectorAll('.equipment-layer');
+            existingLayers.forEach(layer => layer.remove());
+            
+            // 应用全身套装（覆盖）
+            if (equippedItems.body && equippedItems.body.file) {
+                const layer = document.createElement('div');
+                layer.className = 'equipment-layer equipment-body';
+                layer.style.cssText = `
+                    position: absolute;
+                    top: 0;
+                    left: 0;
+                    width: 100%;
+                    height: 100%;
+                    background-image: url(${equippedItems.body.file});
+                    background-size: contain;
+                    background-position: center;
+                    background-repeat: no-repeat;
+                    pointer-events: none;
+                    z-index: 10;
+                `;
+                characterElement.appendChild(layer);
+            } else {
+                // 分别应用头部、衣服、裤子
+                if (equippedItems.head && equippedItems.head.file) {
+                    const layer = document.createElement('div');
+                    layer.className = 'equipment-layer equipment-head';
+                    layer.style.cssText = `
+                        position: absolute;
+                        top: 0;
+                        left: 0;
+                        width: 100%;
+                        height: 40%;
+                        background-image: url(${equippedItems.head.file});
+                        background-size: contain;
+                        background-position: center;
+                        background-repeat: no-repeat;
+                        pointer-events: none;
+                        z-index: 10;
+                    `;
+                    characterElement.appendChild(layer);
+                }
+                
+                if (equippedItems.shirt && equippedItems.shirt.file) {
+                    const layer = document.createElement('div');
+                    layer.className = 'equipment-layer equipment-shirt';
+                    layer.style.cssText = `
+                        position: absolute;
+                        top: 30%;
+                        left: 0;
+                        width: 100%;
+                        height: 40%;
+                        background-image: url(${equippedItems.shirt.file});
+                        background-size: contain;
+                        background-position: center;
+                        background-repeat: no-repeat;
+                        pointer-events: none;
+                        z-index: 9;
+                    `;
+                    characterElement.appendChild(layer);
+                }
+                
+                if (equippedItems.pants && equippedItems.pants.file) {
+                    const layer = document.createElement('div');
+                    layer.className = 'equipment-layer equipment-pants';
+                    layer.style.cssText = `
+                        position: absolute;
+                        top: 60%;
+                        left: 0;
+                        width: 100%;
+                        height: 40%;
+                        background-image: url(${equippedItems.pants.file});
+                        background-size: contain;
+                        background-position: center;
+                        background-repeat: no-repeat;
+                        pointer-events: none;
+                        z-index: 8;
+                    `;
+                    characterElement.appendChild(layer);
+                }
+            }
+            
+            // 应用饰品（可以叠加多个）
+            if (equippedItems.accessories && Array.isArray(equippedItems.accessories)) {
+                equippedItems.accessories.forEach((accessory, index) => {
+                    if (accessory.file) {
+                        const layer = document.createElement('div');
+                        layer.className = 'equipment-layer equipment-accessory';
+                        layer.style.cssText = `
+                            position: absolute;
+                            top: 0;
+                            left: 0;
+                            width: 100%;
+                            height: 100%;
+                            background-image: url(${accessory.file});
+                            background-size: contain;
+                            background-position: center;
+                            background-repeat: no-repeat;
+                            pointer-events: none;
+                            z-index: ${11 + index};
+                        `;
+                        characterElement.appendChild(layer);
+                    }
+                });
+            }
+        }
+        
+        // 计算总积分（所有游戏得分）
+        function calculateTotalPoints(scores) {
+            let total = 0;
+            Object.values(scores).forEach(score => {
+                total += score || 0;
+            });
+            return total;
+        }
+        
+        // 计算已兑换物品消耗的积分总和
+        function calculateRedeemedPoints(unlockedItems) {
+            if (!unlockedItems || unlockedItems.length === 0) {
+                return 0;
+            }
+            
+            const levels = JSON.parse(localStorage.getItem('gameLevels') || '[]');
+            let redeemedPoints = 0;
+            
+            unlockedItems.forEach(item => {
+                // 从关卡配置中查找该奖励的积分消耗
+                const level = levels.find(l => l.id == item.levelId);
+                if (level && level.config) {
+                    // 兼容旧数据：如果存在单个reward，转换为rewards数组
+                    let rewards = [];
+                    if (level.config.reward && !Array.isArray(level.config.reward)) {
+                        rewards = [level.config.reward];
+                    } else if (level.config.rewards && Array.isArray(level.config.rewards)) {
+                        rewards = level.config.rewards;
+                    }
+                    
+                    const reward = rewards.find(r => r.name === item.name);
+                    // 如果奖励名称匹配，则累加消耗的积分
+                    if (reward && reward.score) {
+                        redeemedPoints += reward.score;
+                    }
+                }
+            });
+            
+            return redeemedPoints;
+        }
+        
+        // 计算剩余积分（总积分 - 已兑换消耗）
+        function calculateRemainingPoints(scores, unlockedItems) {
+            const totalPoints = calculateTotalPoints(scores);
+            const redeemedPoints = calculateRedeemedPoints(unlockedItems);
+            return Math.max(0, totalPoints - redeemedPoints);
+        }
+        
+        // 全局变量存储奖励数据
+        window.rewardsData = [];
+        
+        // 显示积分兑换商店
+        function displayRewardsShop(totalPoints, unlockedItems) {
+            const levels = JSON.parse(localStorage.getItem('gameLevels') || '[]');
+            const shop = document.getElementById('rewardsShop');
+            
+            if (levels.length === 0) {
+                shop.innerHTML = '<p>暂无可用奖励</p>';
+                return;
+            }
+            
+            // 收集所有关卡的奖励
+            const allRewards = [];
+            levels.forEach(level => {
+                if (level.config) {
+                    // 兼容旧数据：如果存在单个reward，转换为rewards数组
+                    let rewards = [];
+                    if (level.config.reward && !Array.isArray(level.config.reward)) {
+                        rewards = [level.config.reward];
+                    } else if (level.config.rewards && Array.isArray(level.config.rewards)) {
+                        rewards = level.config.rewards;
+                    }
+                    
+                    rewards.forEach(reward => {
+                        if (reward && reward.name) {
+                            // 检查是否已兑换（兼容字符串和数字类型的levelId）
+                            const isUnlocked = unlockedItems.some(item => {
+                                const itemLevelId = String(item.levelId);
+                                const levelIdStr = String(level.id);
+                                return itemLevelId === levelIdStr && item.name === reward.name;
+                            });
+                            allRewards.push({
+                                ...reward,
+                                levelId: String(level.id), // 统一转换为字符串
+                                levelName: level.name || '未命名关卡',
+                                isUnlocked: isUnlocked
+                            });
+                        }
+                    });
+                }
+            });
+            
+            if (allRewards.length === 0) {
+                shop.innerHTML = '<p>暂无可用奖励</p>';
+                window.rewardsData = [];
+                return;
+            }
+            
+            // 存储到全局变量
+            window.rewardsData = allRewards;
+            
+            shop.innerHTML = '';
+            allRewards.forEach((reward, index) => {
+                // 确保关卡名称存在
+                const levelName = reward.levelName || '未知关卡';
+                
+                const card = document.createElement('div');
+                card.className = 'outfit-card';
+                if (reward.isUnlocked) {
+                    card.style.opacity = '0.6';
+                }
+                
+                let content = '';
+                if (reward.type === 'sound') {
+                    content = `<div style="padding: 20px; text-align: center;">🔊</div>`;
+                } else if (reward.file) {
+                    content = `<img src="${reward.file}" alt="${reward.name}" style="width: 100%; height: 150px; object-fit: contain; margin-bottom: 10px; border-radius: 5px;" onerror="this.style.display='none';">`;
+                } else {
+                    content = `<div style="padding: 20px; text-align: center; font-size: 3em;">🎁</div>`;
+                }
+                
+                card.innerHTML = `
+                    ${content}
+                    <div class="outfit-name">${reward.name || '未命名奖励'}</div>
+                    <div style="color: #666; font-size: 0.9em; margin-top: 5px;">
+                        需要积分: ${reward.score || 0}
+                    </div>
+                    <div style="color: #999; font-size: 0.8em; margin-top: 5px;">
+                        来自: ${levelName}
+                    </div>
+                    ${reward.isUnlocked ? 
+                        '<div style="color: #28a745; margin-top: 10px;">✓ 已兑换</div>' :
+                        `<button class="btn exchange-reward-btn" 
+                         data-reward-index="${index}"
+                         style="width: 100%; margin-top: 10px; padding: 8px; background: ${totalPoints >= (reward.score || 0) ? '#28a745' : '#6c757d'}; color: white; border: none; border-radius: 5px; cursor: ${totalPoints >= (reward.score || 0) ? 'pointer' : 'not-allowed'};" 
+                         ${totalPoints < (reward.score || 0) ? 'disabled' : ''}>
+                         ${totalPoints >= (reward.score || 0) ? '兑换' : '积分不足'}
+                         </button>`
+                    }
+                `;
+                shop.appendChild(card);
+            });
+            
+        }
+        
+        // 兑换奖励
+        function exchangeReward(levelId, rewardName, requiredPoints) {
+            console.log('兑换奖励 - levelId:', levelId, 'rewardName:', rewardName, 'requiredPoints:', requiredPoints);
+            
+            const users = JSON.parse(localStorage.getItem('whackAMoleUsers') || '[]');
+            const user = users.find(u => u.username === currentUser.username);
+            if (!user) {
+                alert('用户信息不存在！');
+                return;
+            }
+            
+            // 计算剩余积分（总积分 - 已兑换消耗）
+            const totalEarnedPoints = calculateTotalPoints(user.progress?.scores || {});
+            const remainingPoints = calculateRemainingPoints(user.progress?.scores || {}, user.progress?.unlockedItems || []);
+            
+            if (remainingPoints < requiredPoints) {
+                alert('积分不足！');
+                return;
+            }
+            
+            // 获取奖励信息
+            const levels = JSON.parse(localStorage.getItem('gameLevels') || '[]');
+            console.log('所有关卡:', levels.map(l => ({ id: l.id, type: typeof l.id, name: l.name })));
+            console.log('查找关卡ID:', levelId, '类型:', typeof levelId);
+            
+            if (levels.length === 0) {
+                alert('没有找到任何关卡！请先在后台创建关卡。');
+                console.error('关卡列表为空');
+                return;
+            }
+            
+            // 兼容字符串和数字类型的ID - 使用更宽松的匹配
+            const level = levels.find(l => {
+                const lId = String(l.id);
+                const searchId = String(levelId);
+                const match1 = lId === searchId;
+                const match2 = l.id == levelId;
+                const match3 = Number(l.id) === Number(levelId);
+                return match1 || match2 || match3;
+            });
+            
+            if (!level) {
+                alert(`关卡不存在！(关卡ID: ${levelId}, 类型: ${typeof levelId})\n\n可用关卡ID: ${levels.map(l => l.id).join(', ')}`);
+                console.error('找不到关卡:', {
+                    searchId: levelId,
+                    searchType: typeof levelId,
+                    availableLevels: levels.map(l => ({ id: l.id, type: typeof l.id, name: l.name }))
+                });
+                return;
+            }
+            
+            console.log('找到关卡:', level);
+            
+            if (!level.config) {
+                alert('关卡配置不存在！');
+                console.error('关卡没有配置:', level);
+                return;
+            }
+            
+            // 兼容旧数据：如果存在单个reward，转换为rewards数组
+            let rewards = [];
+            if (level.config.reward && !Array.isArray(level.config.reward)) {
+                rewards = [level.config.reward];
+            } else if (level.config.rewards && Array.isArray(level.config.rewards)) {
+                rewards = level.config.rewards;
+            }
+            
+            if (rewards.length === 0) {
+                alert('该关卡没有配置奖励！');
+                console.error('关卡没有奖励:', level);
+                return;
+            }
+            
+            const reward = rewards.find(r => r.name === rewardName);
+            if (!reward) {
+                alert(`奖励不存在！(奖励名称: ${rewardName})`);
+                console.error('找不到奖励:', rewardName, '可用奖励:', rewards.map(r => r.name));
+                return;
+            }
+            
+            // 检查是否已兑换
+            if (!user.progress) {
+                user.progress = {};
+            }
+            if (!user.progress.unlockedItems) {
+                user.progress.unlockedItems = [];
+            }
+            
+            // 检查是否已兑换（兼容字符串和数字类型的levelId）
+            const alreadyUnlocked = user.progress.unlockedItems.find(item => {
+                const itemLevelId = String(item.levelId);
+                const searchLevelId = String(levelId);
+                return itemLevelId === searchLevelId && item.name === rewardName;
+            });
+            
+            if (alreadyUnlocked) {
+                alert('您已经兑换过此奖励了！');
+                return;
+            }
+            
+            // 添加奖励到用户物品（统一使用字符串类型的levelId）
+            // 注意：不存储完整的file数据（Base64），只存储引用信息，避免超出localStorage限制
+            user.progress.unlockedItems.push({
+                id: String(levelId) + '_' + Date.now(),
+                levelId: String(levelId), // 统一转换为字符串
+                type: reward.type,
+                name: reward.name,
+                // 不存储file数据，只存储标记，实际文件从关卡配置中获取
+                file: null, // 不存储Base64数据，节省空间
+                position: reward.position,
+                unlockedAt: new Date().toISOString()
+            });
+            
+            // 保存前清理所有用户的大型数据
+            try {
+                const cleanedUsers = users.map(u => {
+                    const cleaned = JSON.parse(JSON.stringify(u));
+                    if (cleaned.progress && cleaned.progress.unlockedItems) {
+                        cleaned.progress.unlockedItems = cleaned.progress.unlockedItems.map(item => {
+                            const { file, ...itemWithoutFile } = item;
+                            return itemWithoutFile;
+                        });
+                    }
+                    return cleaned;
+                });
+                localStorage.setItem('whackAMoleUsers', JSON.stringify(cleanedUsers));
+            } catch (error) {
+                if (error.message && error.message.includes('quota')) {
+                    alert('存储空间不足！正在清理数据...');
+                    // 更激进的清理
+                    const cleanedUsers = users.map(u => {
+                        const cleaned = JSON.parse(JSON.stringify(u));
+                        if (cleaned.progress) {
+                            if (cleaned.progress.unlockedItems) {
+                                cleaned.progress.unlockedItems = cleaned.progress.unlockedItems.map(item => ({
+                                    id: item.id,
+                                    levelId: item.levelId,
+                                    name: item.name,
+                                    type: item.type,
+                                    position: item.position,
+                                    unlockedAt: item.unlockedAt
+                                }));
+                            }
+                            if (cleaned.progress.equippedItems) {
+                                const cleanEquipped = {};
+                                if (cleaned.progress.equippedItems.body) {
+                                    const { file, ...bodyWithoutFile } = cleaned.progress.equippedItems.body;
+                                    cleanEquipped.body = bodyWithoutFile;
+                                }
+                                if (cleaned.progress.equippedItems.accessories) {
+                                    cleanEquipped.accessories = cleaned.progress.equippedItems.accessories.map(acc => {
+                                        const { file, ...accWithoutFile } = acc;
+                                        return accWithoutFile;
+                                    });
+                                }
+                                cleaned.progress.equippedItems = cleanEquipped;
+                            }
+                        }
+                        return cleaned;
+                    });
+                    localStorage.setItem('whackAMoleUsers', JSON.stringify(cleanedUsers));
+                } else {
+                    throw error;
+                }
+            }
+            
+            alert(`🎉 成功兑换：${reward.name}！`);
+            
+            // 重新加载数据
+            loadUserData();
+        }
+
+        // 全局变量存储物品数据
+        window.outfitsData = [];
+        window.accessoriesData = [];
+        window.soundsData = [];
+        
+        // 显示衣服
+        function displayOutfits(outfits) {
+            const grid = document.getElementById('outfitsGrid');
+            if (outfits.length === 0) {
+                grid.innerHTML = '<p>暂无解锁的衣服</p>';
+                window.outfitsData = [];
+                return;
+            }
+
+            const users = JSON.parse(localStorage.getItem('whackAMoleUsers') || '[]');
+            const user = users.find(u => u.username === currentUser.username);
+            const equippedItems = user?.progress?.equippedItems || {};
+            const isEquipped = equippedItems.body && equippedItems.body.id === outfits[0]?.id;
+
+            // 存储到全局变量
+            window.outfitsData = outfits;
+
+            grid.innerHTML = '';
+            outfits.forEach((outfit, index) => {
+                const card = document.createElement('div');
+                card.className = 'outfit-card';
+                const isThisEquipped = equippedItems.body && equippedItems.body.id === outfit.id;
+                
+                card.innerHTML = `
+                    <img src="${outfit.file}" alt="${outfit.name}">
+                    <div class="outfit-name">${outfit.name}</div>
+                    <div style="display: flex; gap: 5px; margin-top: 10px;">
+                        <button class="btn equip-item-btn" data-outfit-index="${index}" data-type="outfit" style="flex: 1; padding: 5px; background: #28a745; color: white; border: none; border-radius: 5px; cursor: pointer;">装备</button>
+                        ${isThisEquipped ? `<button class="btn unequip-item-btn" data-position="body" style="flex: 1; padding: 5px; background: #dc3545; color: white; border: none; border-radius: 5px; cursor: pointer;">卸下</button>` : ''}
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+            
+        }
+
+        // 显示饰品
+        function displayAccessories(accessories) {
+            const grid = document.getElementById('accessoriesGrid');
+            if (accessories.length === 0) {
+                grid.innerHTML = '<p>暂无解锁的饰品</p>';
+                window.accessoriesData = [];
+                return;
+            }
+
+            const users = JSON.parse(localStorage.getItem('whackAMoleUsers') || '[]');
+            const user = users.find(u => u.username === currentUser.username);
+            const equippedAccessories = user?.progress?.equippedItems?.accessories || [];
+
+            // 存储到全局变量
+            window.accessoriesData = accessories;
+
+            grid.innerHTML = '';
+            accessories.forEach((accessory, index) => {
+                const card = document.createElement('div');
+                card.className = 'outfit-card';
+                const isEquipped = equippedAccessories.some(a => a.id === accessory.id);
+                
+                card.innerHTML = `
+                    <img src="${accessory.file}" alt="${accessory.name}">
+                    <div class="outfit-name">${accessory.name}</div>
+                    <div style="display: flex; gap: 5px; margin-top: 10px;">
+                        <button class="btn toggle-accessory-btn" data-accessory-index="${index}" style="flex: 1; padding: 5px; background: ${isEquipped ? '#dc3545' : '#28a745'}; color: white; border: none; border-radius: 5px; cursor: pointer;">${isEquipped ? '卸下' : '装备'}</button>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+            
+        }
+
+        // 显示音效
+        function displaySounds(sounds) {
+            const grid = document.getElementById('soundsGrid');
+            if (sounds.length === 0) {
+                grid.innerHTML = '<p>暂无解锁的音效</p>';
+                window.soundsData = [];
+                return;
+            }
+
+            const users = JSON.parse(localStorage.getItem('whackAMoleUsers') || '[]');
+            const user = users.find(u => u.username === currentUser.username);
+            const selectedSound = user?.progress?.selectedSound;
+
+            // 存储到全局变量
+            window.soundsData = sounds;
+
+            grid.innerHTML = '';
+            sounds.forEach((sound, index) => {
+                const card = document.createElement('div');
+                card.className = 'outfit-card';
+                const isSelected = selectedSound === sound.file;
+                
+                card.innerHTML = `
+                    <div style="padding: 20px; text-align: center;">🔊</div>
+                    <div class="outfit-name">${sound.name}</div>
+                    <div style="display: flex; gap: 5px; margin-top: 10px;">
+                        <button class="btn select-sound-btn" data-sound-index="${index}" style="flex: 1; padding: 5px; background: ${isSelected ? '#dc3545' : '#28a745'}; color: white; border: none; border-radius: 5px; cursor: pointer;">${isSelected ? '取消选择' : '选择'}</button>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+            
+        }
+
+        // 选择衣服（覆盖全身）
+        function selectItem(item, type) {
+            try {
+                // 如果item是字符串（从HTML onclick传递的），需要解析
+                let itemObj = item;
+                if (typeof item === 'string') {
+                    itemObj = JSON.parse(item.replace(/&quot;/g, '"'));
+                }
+                
+                const users = JSON.parse(localStorage.getItem('whackAMoleUsers') || '[]');
+                const user = users.find(u => u.username === currentUser.username);
+                if (!user) {
+                    alert('用户信息不存在！');
+                    return;
+                }
+                
+                if (!user.progress) {
+                    user.progress = {};
+                }
+                if (!user.progress.equippedItems) {
+                    user.progress.equippedItems = {};
+                }
+                
+                // 衣服会覆盖全身
+                if (type === 'outfit') {
+                    user.progress.equippedItems.body = itemObj;
+                    user.progress.equippedItems.head = null;
+                    user.progress.equippedItems.shirt = null;
+                    user.progress.equippedItems.pants = null;
+                } else {
+                    user.progress.equippedItems[itemObj.position] = itemObj;
+                }
+                
+                localStorage.setItem('whackAMoleUsers', JSON.stringify(users));
+                displayCurrentEquipment(user.progress.equippedItems);
+                renderMyCharacter(user.progress.equippedItems); // 更新角色显示
+                alert(`已装备：${itemObj.name}`);
+            } catch (error) {
+                console.error('装备物品时出错:', error, 'item:', item);
+                alert('装备失败，请重试！');
+            }
+        }
+
+        // 切换饰品（可以叠加）
+        function toggleAccessory(accessory) {
+            try {
+                const users = JSON.parse(localStorage.getItem('whackAMoleUsers') || '[]');
+                const user = users.find(u => u.username === currentUser.username);
+                if (!user) {
+                    alert('用户信息不存在！');
+                    return;
+                }
+                
+                if (!user.progress) {
+                    user.progress = {};
+                }
+                if (!user.progress.equippedItems) {
+                    user.progress.equippedItems = {};
+                }
+                if (!user.progress.equippedItems.accessories) {
+                    user.progress.equippedItems.accessories = [];
+                }
+                
+                const index = user.progress.equippedItems.accessories.findIndex(a => a.id === accessory.id);
+                if (index > -1) {
+                    // 已装备，取消装备
+                    user.progress.equippedItems.accessories.splice(index, 1);
+                    alert(`已卸下：${accessory.name}`);
+                } else {
+                    // 未装备，添加装备
+                    user.progress.equippedItems.accessories.push(accessory);
+                    alert(`已装备：${accessory.name}`);
+                }
+                
+                localStorage.setItem('whackAMoleUsers', JSON.stringify(users));
+                displayCurrentEquipment(user.progress.equippedItems);
+                renderMyCharacter(user.progress.equippedItems); // 更新角色显示
+            } catch (error) {
+                console.error('切换饰品时出错:', error, 'accessory:', accessory);
+                alert('操作失败，请重试！');
+            }
+        }
+
+        // 选择音效
+        function selectSound(sound) {
+            const users = JSON.parse(localStorage.getItem('whackAMoleUsers') || '[]');
+            const user = users.find(u => u.username === currentUser.username);
+            if (user) {
+                if (!user.progress) {
+                    user.progress = {};
+                }
+                // 如果已经选择，则取消选择
+                if (user.progress.selectedSound === sound.file) {
+                    user.progress.selectedSound = null;
+                    localStorage.setItem('whackAMoleUsers', JSON.stringify(users));
+                    displayCurrentSound(null);
+                    displaySounds(user.progress.unlockedItems?.filter(item => item.type === 'sound') || []);
+                    alert(`已取消选择音效：${sound.name}`);
+                } else {
+                    user.progress.selectedSound = sound.file;
+                    localStorage.setItem('whackAMoleUsers', JSON.stringify(users));
+                    displayCurrentSound(sound.file);
+                    displaySounds(user.progress.unlockedItems?.filter(item => item.type === 'sound') || []);
+                    alert(`已选择音效：${sound.name}`);
+                }
+            }
+        }
+
+        // 卸下物品
+        function unequipItem(position) {
+            const users = JSON.parse(localStorage.getItem('whackAMoleUsers') || '[]');
+            const user = users.find(u => u.username === currentUser.username);
+            if (user) {
+                if (!user.progress) {
+                    user.progress = {};
+                }
+                if (!user.progress.equippedItems) {
+                    user.progress.equippedItems = {};
+                }
+                
+                if (position === 'body') {
+                    user.progress.equippedItems.body = null;
+                } else {
+                    user.progress.equippedItems[position] = null;
+                }
+                
+                localStorage.setItem('whackAMoleUsers', JSON.stringify(users));
+                displayCurrentEquipment(user.progress.equippedItems);
+                renderMyCharacter(user.progress.equippedItems); // 更新角色显示
+                loadUserData(); // 重新加载以更新显示
+                alert('已卸下');
+            }
+        }
+
+        // 显示当前装备
+        function displayCurrentEquipment(equippedItems) {
+            const container = document.getElementById('currentEquipment');
+            let html = '';
+            
+            if (equippedItems.body) {
+                html += `<p><strong>全身：</strong>${equippedItems.body.name} <button onclick="unequipItem('body')" style="margin-left: 10px; padding: 3px 8px; background: #dc3545; color: white; border: none; border-radius: 3px; cursor: pointer; font-size: 0.8em;">卸下</button></p>`;
+            }
+            if (equippedItems.head) {
+                html += `<p><strong>头部：</strong>${equippedItems.head.name} <button onclick="unequipItem('head')" style="margin-left: 10px; padding: 3px 8px; background: #dc3545; color: white; border: none; border-radius: 3px; cursor: pointer; font-size: 0.8em;">卸下</button></p>`;
+            }
+            if (equippedItems.shirt) {
+                html += `<p><strong>衣服：</strong>${equippedItems.shirt.name} <button onclick="unequipItem('shirt')" style="margin-left: 10px; padding: 3px 8px; background: #dc3545; color: white; border: none; border-radius: 3px; cursor: pointer; font-size: 0.8em;">卸下</button></p>`;
+            }
+            if (equippedItems.pants) {
+                html += `<p><strong>裤子：</strong>${equippedItems.pants.name} <button onclick="unequipItem('pants')" style="margin-left: 10px; padding: 3px 8px; background: #dc3545; color: white; border: none; border-radius: 3px; cursor: pointer; font-size: 0.8em;">卸下</button></p>`;
+            }
+            if (equippedItems.accessories && equippedItems.accessories.length > 0) {
+                html += `<p><strong>饰品：</strong>${equippedItems.accessories.map(a => a.name).join('、')}</p>`;
+            }
+            
+            if (!html) {
+                html = '<p>未装备任何物品</p>';
+            }
+            
+            container.innerHTML = html;
+        }
+
+        // 显示当前音效
+        function displayCurrentSound(soundFile) {
+            const container = document.getElementById('currentSound');
+            if (soundFile) {
+                container.innerHTML = `<p>已选择自定义音效</p><audio controls src="${soundFile}" style="width: 100%; margin-top: 10px;"></audio>`;
+            } else {
+                container.innerHTML = '<p>使用默认音效</p>';
+            }
+        }
+
+        // 显示成就
+        function displayAchievements(achievements) {
+            const allAchievements = JSON.parse(localStorage.getItem('gameAchievements') || '[]');
+            const levels = JSON.parse(localStorage.getItem('gameLevels') || '[]');
+            
+            // 显示关卡成就
+            const levelContainer = document.getElementById('levelAchievementsDisplay');
+            levelContainer.innerHTML = '';
+            
+            const userLevelAchievements = achievements.levelAchievements || {};
+            const unlockedLevelAchievements = [];
+            
+            Object.keys(userLevelAchievements).forEach(levelId => {
+                const achievementIds = userLevelAchievements[levelId];
+                achievementIds.forEach(achievementId => {
+                    const achievement = allAchievements.find(a => a.id === achievementId && a.type === 'level');
+                    if (achievement) {
+                        unlockedLevelAchievements.push({ achievement, levelId });
+                    }
+                });
+            });
+            
+            if (unlockedLevelAchievements.length === 0) {
+                levelContainer.innerHTML = '<p style="color: #999;">暂无关卡成就</p>';
+            } else {
+                unlockedLevelAchievements.forEach(({ achievement, levelId }) => {
+                    const level = levels.find(l => l.id == levelId);
+                    const card = createAchievementCard(achievement, level?.name || '未知关卡');
+                    levelContainer.appendChild(card);
+                });
+            }
+            
+            // 显示总成就
+            const globalContainer = document.getElementById('globalAchievementsDisplay');
+            globalContainer.innerHTML = '';
+            
+            const userGlobalAchievements = achievements.globalAchievements || [];
+            const unlockedGlobalAchievements = userGlobalAchievements
+                .map(id => allAchievements.find(a => a.id === id && a.type === 'global'))
+                .filter(a => a);
+            
+            if (unlockedGlobalAchievements.length === 0) {
+                globalContainer.innerHTML = '<p style="color: #999;">暂无总成就</p>';
+            } else {
+                unlockedGlobalAchievements.forEach(achievement => {
+                    const card = createAchievementCard(achievement, null);
+                    globalContainer.appendChild(card);
+                });
+            }
+        }
+        
+        // 创建成就卡片
+        function createAchievementCard(achievement, levelName) {
+            const card = document.createElement('div');
+            card.className = 'outfit-card';
+            card.style.cssText = 'padding: 15px; text-align: center; background: linear-gradient(135deg, #ffd700, #ffed4e); border-radius: 10px;';
+            card.innerHTML = `
+                <div style="font-size: 3em; margin-bottom: 10px;">${achievement.icon || '🏆'}</div>
+                <div class="outfit-name" style="font-size: 1.1em; margin-bottom: 5px;">${achievement.name}</div>
+                ${levelName ? `<div style="color: #666; font-size: 0.9em; margin-bottom: 5px;">关卡: ${levelName}</div>` : '<div style="color: #666; font-size: 0.9em; margin-bottom: 5px;">总成就</div>'}
+                <div style="color: #666; font-size: 0.85em;">${achievement.description || ''}</div>
+            `;
+            return card;
+        }
+
+        // 显示游戏进度
+        function displayProgress(scores) {
+            const list = document.getElementById('progressList');
+            if (Object.keys(scores).length === 0) {
+                list.innerHTML = '<p>暂无游戏记录</p>';
+                return;
+            }
+
+            list.innerHTML = '';
+            const sortedScores = Object.entries(scores)
+                .sort((a, b) => b[1] - a[1])
+                .slice(0, 10); // 显示前10条
+
+            sortedScores.forEach(([date, score]) => {
+                const item = document.createElement('div');
+                item.className = 'progress-item';
+                item.innerHTML = `
+                    <strong>分数：${score}</strong>
+                    <span style="float: right; color: #666;">${new Date(date).toLocaleString()}</span>
+                `;
+                list.appendChild(item);
+            });
+        }
+
+        // 退出登录
+        function logout() {
+            if (confirm('确定要退出登录吗？')) {
+                localStorage.removeItem('whackAMoleCurrentUser');
+                window.location.href = 'login.html';
+            }
+        }
+
+        // ========== 好友管理 ==========
+        
+        // 搜索用户
+        function searchUser() {
+            const searchInput = document.getElementById('searchUsername');
+            const username = searchInput.value.trim();
+            const resultDiv = document.getElementById('searchResult');
+            
+            if (!username) {
+                alert('请输入用户名！');
+                return;
+            }
+            
+            if (username === currentUser.username) {
+                alert('不能搜索自己！');
+                return;
+            }
+            
+            const users = JSON.parse(localStorage.getItem('whackAMoleUsers') || '[]');
+            const targetUser = users.find(u => u.username === username);
+            
+            if (!targetUser) {
+                resultDiv.innerHTML = '<p style="color: #dc3545;">用户不存在！</p>';
+                resultDiv.style.display = 'block';
+                return;
+            }
+            
+            const currentUserData = users.find(u => u.username === currentUser.username);
+            const friends = currentUserData?.friends || [];
+            const friendRequests = currentUserData?.friendRequests || { sent: [], received: [] };
+            // 兼容旧数据格式
+            const isFriend = friends.some(f => {
+                if (typeof f === 'string') return f === username;
+                return f.username === username;
+            });
+            const hasSentRequest = friendRequests.sent.some(r => {
+                if (typeof r === 'string') return r === username;
+                return r.username === username;
+            });
+            const hasReceivedRequest = friendRequests.received.some(r => {
+                if (typeof r === 'string') return r === username;
+                return r.username === username;
+            });
+            
+            let actionButton = '';
+            if (isFriend) {
+                actionButton = '<button class="btn" onclick="removeFriend(\'' + username + '\')" style="background: #dc3545;">删除好友</button>';
+            } else if (hasSentRequest) {
+                actionButton = '<button class="btn" onclick="cancelFriendRequest(\'' + username + '\')" style="background: #6c757d;">已发送请求</button>';
+            } else if (hasReceivedRequest) {
+                actionButton = '<button class="btn" onclick="acceptFriendRequest(\'' + username + '\')" style="background: #28a745; margin-right: 10px;">接受</button>' +
+                              '<button class="btn" onclick="rejectFriendRequest(\'' + username + '\')" style="background: #dc3545;">拒绝</button>';
+            } else {
+                actionButton = '<button class="btn" onclick="sendFriendRequest(\'' + username + '\')">添加好友</button>';
+            }
+            
+            resultDiv.innerHTML = `
+                <div style="display: flex; align-items: center; justify-content: space-between;">
+                    <div>
+                        <strong style="font-size: 1.2em;">${username}</strong>
+                        <p style="color: #666; margin-top: 5px;">${isFriend ? '已是好友' : hasSentRequest ? '已发送好友请求' : hasReceivedRequest ? '已收到好友请求' : '未添加为好友'}</p>
+                    </div>
+                    <div>
+                        ${actionButton}
+                    </div>
+                </div>
+            `;
+            resultDiv.style.display = 'block';
+        }
+        
+        // 当前选择关系类型的目标用户名（用于发送请求或修改关系）
+        let currentRelationshipTarget = null;
+        let currentRelationshipAction = null; // 'send' 或 'change'
+        
+        // 显示关系类型选择模态窗口
+        function showRelationshipModal(targetUsername, action) {
+            currentRelationshipTarget = targetUsername;
+            currentRelationshipAction = action;
+            
+            // 获取关系类型列表
+            const relationships = JSON.parse(localStorage.getItem('friendRelationships') || '[]');
+            if (relationships.length === 0) {
+                // 如果没有关系类型，初始化默认关系类型
+                const defaultRelationships = [
+                    { id: Date.now(), name: '好友', icon: '👫', description: '普通好友' },
+                    { id: Date.now() + 1, name: '闺蜜', icon: '💕', description: '最好的朋友' },
+                    { id: Date.now() + 2, name: '恋人', icon: '💑', description: '恋爱关系' },
+                    { id: Date.now() + 3, name: '兄弟', icon: '👬', description: '兄弟关系' },
+                    { id: Date.now() + 4, name: '师徒', icon: '👨‍🏫', description: '师徒关系' }
+                ];
+                localStorage.setItem('friendRelationships', JSON.stringify(defaultRelationships));
+                relationships.push(...defaultRelationships);
+            }
+            
+            const modal = document.getElementById('relationshipModal');
+            const optionsDiv = document.getElementById('relationshipOptions');
+            
+            if (!modal || !optionsDiv) return;
+            
+            // 生成关系类型按钮
+            optionsDiv.innerHTML = '';
+            relationships.forEach(relationship => {
+                const button = document.createElement('button');
+                button.className = 'btn';
+                button.style.cssText = 'padding: 15px; border: 2px solid #667eea; border-radius: 10px; background: white; color: #667eea; cursor: pointer; transition: all 0.3s; display: flex; flex-direction: column; align-items: center; gap: 5px;';
+                button.innerHTML = `
+                    <div style="font-size: 2em;">${relationship.icon || '👤'}</div>
+                    <div style="font-weight: bold; font-size: 1.1em;">${relationship.name}</div>
+                    ${relationship.description ? `<div style="font-size: 0.85em; color: #666;">${relationship.description}</div>` : ''}
+                `;
+                button.onmouseover = function() {
+                    this.style.background = '#667eea';
+                    this.style.color = 'white';
+                    this.style.transform = 'translateY(-3px)';
+                };
+                button.onmouseout = function() {
+                    this.style.background = 'white';
+                    this.style.color = '#667eea';
+                    this.style.transform = 'translateY(0)';
+                };
+                button.onclick = function() {
+                    selectRelationship(relationship.name);
+                };
+                optionsDiv.appendChild(button);
+            });
+            
+            modal.style.display = 'flex';
+        }
+        
+        // 关闭关系类型选择模态窗口
+        function closeRelationshipModal() {
+            const modal = document.getElementById('relationshipModal');
+            if (modal) {
+                modal.style.display = 'none';
+            }
+            currentRelationshipTarget = null;
+            currentRelationshipAction = null;
+        }
+        
+        // 选择关系类型
+        function selectRelationship(relationshipType) {
+            if (!currentRelationshipTarget) return;
+            
+            if (currentRelationshipAction === 'send') {
+                // 发送好友请求
+                sendFriendRequestWithRelationship(currentRelationshipTarget, relationshipType);
+            } else if (currentRelationshipAction === 'change') {
+                // 修改关系类型
+                changeRelationshipType(currentRelationshipTarget, relationshipType);
+            }
+            
+            closeRelationshipModal();
+        }
+        
+        // 发送好友请求（带关系类型）
+        function sendFriendRequestWithRelationship(targetUsername, relationshipType) {
+            const users = JSON.parse(localStorage.getItem('whackAMoleUsers') || '[]');
+            const currentUserData = users.find(u => u.username === currentUser.username);
+            const targetUser = users.find(u => u.username === targetUsername);
+            
+            if (!currentUserData || !targetUser) return;
+            
+            if (!currentUserData.friendRequests) {
+                currentUserData.friendRequests = { sent: [], received: [] };
+            }
+            if (!targetUser.friendRequests) {
+                targetUser.friendRequests = { sent: [], received: [] };
+            }
+            
+            // 添加发送记录（包含关系类型）
+            currentUserData.friendRequests.sent.push({ username: targetUsername, relationshipType: relationshipType });
+            // 添加接收记录（包含关系类型）
+            targetUser.friendRequests.received.push({ username: currentUser.username, relationshipType: relationshipType });
+            
+            localStorage.setItem('whackAMoleUsers', JSON.stringify(users));
+            alert(`好友请求已发送！关系类型：${relationshipType}`);
+            searchUser(); // 刷新搜索结果
+            loadFriends(); // 刷新好友列表
+            loadFriendRequests(); // 刷新好友请求列表
+        }
+        
+        // 发送好友请求（显示选择界面）
+        function sendFriendRequest(targetUsername) {
+            // 先检查是否已经是好友或已发送请求
+            const users = JSON.parse(localStorage.getItem('whackAMoleUsers') || '[]');
+            const currentUserData = users.find(u => u.username === currentUser.username);
+            const targetUser = users.find(u => u.username === targetUsername);
+            
+            if (!currentUserData || !targetUser) return;
+            
+            if (!currentUserData.friendRequests) {
+                currentUserData.friendRequests = { sent: [], received: [] };
+            }
+            
+            // 检查是否已经是好友（兼容旧数据格式）
+            if (!currentUserData.friends) {
+                currentUserData.friends = [];
+            }
+            const isAlreadyFriend = currentUserData.friends.some(f => {
+                if (typeof f === 'string') return f === targetUsername;
+                return f.username === targetUsername;
+            });
+            if (isAlreadyFriend) {
+                alert('你们已经是好友了！');
+                return;
+            }
+            
+            // 检查是否已经发送过请求（兼容旧数据格式）
+            const hasSentRequest = currentUserData.friendRequests.sent.some(r => {
+                if (typeof r === 'string') return r === targetUsername;
+                return r.username === targetUsername;
+            });
+            if (hasSentRequest) {
+                alert('您已经发送过好友请求了！');
+                return;
+            }
+            
+            // 显示关系类型选择界面
+            showRelationshipModal(targetUsername, 'send');
+        }
+        
+        // 取消好友请求
+        function cancelFriendRequest(targetUsername) {
+            if (!confirm('确定要取消好友请求吗？')) return;
+            
+            const users = JSON.parse(localStorage.getItem('whackAMoleUsers') || '[]');
+            const currentUserData = users.find(u => u.username === currentUser.username);
+            const targetUser = users.find(u => u.username === targetUsername);
+            
+            if (!currentUserData || !targetUser) return;
+            
+            if (!currentUserData.friendRequests) {
+                currentUserData.friendRequests = { sent: [], received: [] };
+            }
+            if (!targetUser.friendRequests) {
+                targetUser.friendRequests = { sent: [], received: [] };
+            }
+            
+            // 从发送列表中移除（兼容旧数据格式）
+            const sentIndex = currentUserData.friendRequests.sent.findIndex(r => {
+                if (typeof r === 'string') return r === targetUsername;
+                return r.username === targetUsername;
+            });
+            if (sentIndex > -1) {
+                currentUserData.friendRequests.sent.splice(sentIndex, 1);
+            }
+            
+            // 从对方的接收列表中移除（兼容旧数据格式）
+            const receivedIndex = targetUser.friendRequests.received.findIndex(r => {
+                if (typeof r === 'string') return r === currentUser.username;
+                return r.username === currentUser.username;
+            });
+            if (receivedIndex > -1) {
+                targetUser.friendRequests.received.splice(receivedIndex, 1);
+            }
+            
+            localStorage.setItem('whackAMoleUsers', JSON.stringify(users));
+            alert('好友请求已取消！');
+            searchUser(); // 刷新搜索结果
+        }
+        
+        // 接受好友请求（需要确认关系类型）
+        function acceptFriendRequest(targetUsername) {
+            const users = JSON.parse(localStorage.getItem('whackAMoleUsers') || '[]');
+            const currentUserData = users.find(u => u.username === currentUser.username);
+            const targetUser = users.find(u => u.username === targetUsername);
+            
+            if (!currentUserData || !targetUser) return;
+            
+            // 从接收的请求中获取关系类型（兼容旧数据格式）
+            let requestedRelationshipType = '好友'; // 默认关系类型
+            if (currentUserData.friendRequests && currentUserData.friendRequests.received) {
+                const request = currentUserData.friendRequests.received.find(r => {
+                    if (typeof r === 'string') return r === targetUsername;
+                    return r.username === targetUsername;
+                });
+                if (request && typeof request === 'object' && request.relationshipType) {
+                    requestedRelationshipType = request.relationshipType;
+                }
+            }
+            
+            // 显示关系类型确认对话框
+            showRelationshipConfirmModal(targetUsername, requestedRelationshipType);
+        }
+        
+        // 显示关系类型确认对话框
+        function showRelationshipConfirmModal(targetUsername, requestedRelationshipType) {
+            // 获取关系类型列表
+            const relationships = JSON.parse(localStorage.getItem('friendRelationships') || '[]');
+            if (relationships.length === 0) {
+                // 如果没有关系类型，初始化默认关系类型
+                const defaultRelationships = [
+                    { id: Date.now(), name: '好友', icon: '👫', description: '普通好友' },
+                    { id: Date.now() + 1, name: '闺蜜', icon: '💕', description: '最好的朋友' },
+                    { id: Date.now() + 2, name: '恋人', icon: '💑', description: '恋爱关系' },
+                    { id: Date.now() + 3, name: '兄弟', icon: '👬', description: '兄弟关系' },
+                    { id: Date.now() + 4, name: '师徒', icon: '👨‍🏫', description: '师徒关系' }
+                ];
+                localStorage.setItem('friendRelationships', JSON.stringify(defaultRelationships));
+                relationships.push(...defaultRelationships);
+            }
+            
+            // 找到请求的关系类型
+            const requestedRelationship = relationships.find(r => r.name === requestedRelationshipType);
+            const requestedIcon = requestedRelationship ? requestedRelationship.icon : '👫';
+            
+            // 创建确认对话框
+            let html = '<div id="relationshipConfirmModal" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.5); z-index: 10001; display: flex; align-items: center; justify-content: center;" onclick="if(event.target === this) closeRelationshipConfirmModal()">';
+            html += '<div style="background: white; border-radius: 15px; padding: 30px; max-width: 500px; width: 90%; max-height: 80vh; overflow-y: auto; box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3); position: relative;" onclick="event.stopPropagation()">';
+            html += '<h3 style="margin-bottom: 20px; color: #667eea; text-align: center; font-size: 1.5em;">确认好友关系</h3>';
+            html += `<p style="text-align: center; margin-bottom: 20px; color: #666;">${targetUsername} 希望与您建立 <strong style="color: #667eea;">${requestedIcon} ${requestedRelationshipType}</strong> 关系</p>`;
+            html += '<p style="text-align: center; margin-bottom: 25px; color: #999; font-size: 0.9em;">请选择您希望的关系类型：</p>';
+            html += '<div id="relationshipConfirmOptions" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 15px; margin-bottom: 25px;">';
+            
+            relationships.forEach(relationship => {
+                const isRequested = relationship.name === requestedRelationshipType;
+                html += `
+                    <button onclick="confirmRelationshipType('${targetUsername}', '${relationship.name}')" 
+                            style="padding: 15px; border: 2px solid ${isRequested ? '#667eea' : '#ddd'}; 
+                                   border-radius: 10px; background: ${isRequested ? '#f0f4ff' : 'white'}; 
+                                   cursor: pointer; transition: all 0.3s ease; text-align: center;"
+                            onmouseover="this.style.borderColor='#667eea'; this.style.background='#f0f4ff';" 
+                            onmouseout="this.style.borderColor='${isRequested ? '#667eea' : '#ddd'}'; this.style.background='${isRequested ? '#f0f4ff' : 'white'}';">
+                        <div style="font-size: 2em; margin-bottom: 5px;">${relationship.icon}</div>
+                        <div style="font-weight: ${isRequested ? 'bold' : 'normal'}; color: ${isRequested ? '#667eea' : '#333'};">${relationship.name}</div>
+                        ${isRequested ? '<div style="font-size: 0.8em; color: #667eea; margin-top: 3px;">(对方选择)</div>' : ''}
+                    </button>
+                `;
+            });
+            
+            html += '</div>';
+            html += '<div style="text-align: center;">';
+            html += `<button onclick="confirmRelationshipType('${targetUsername}', '${requestedRelationshipType}')" style="padding: 10px 30px; background: #28a745; color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 1em; margin-right: 10px;">同意并接受</button>`;
+            html += '<button onclick="closeRelationshipConfirmModal()" style="padding: 10px 30px; background: #6c757d; color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 1em;">取消</button>';
+            html += '</div>';
+            html += '</div></div>';
+            
+            // 移除已存在的对话框
+            const existing = document.getElementById('relationshipConfirmModal');
+            if (existing) {
+                existing.remove();
+            }
+            
+            // 添加到页面
+            document.body.insertAdjacentHTML('beforeend', html);
+        }
+        
+        // 关闭关系类型确认对话框
+        function closeRelationshipConfirmModal() {
+            const modal = document.getElementById('relationshipConfirmModal');
+            if (modal) {
+                modal.remove();
+            }
+        }
+        
+        // 确认关系类型并接受好友请求
+        function confirmRelationshipType(targetUsername, relationshipType) {
+            const users = JSON.parse(localStorage.getItem('whackAMoleUsers') || '[]');
+            const currentUserData = users.find(u => u.username === currentUser.username);
+            const targetUser = users.find(u => u.username === targetUsername);
+            
+            if (!currentUserData || !targetUser) return;
+            
+            // 获取对方请求的关系类型（用于保存到对方的好友列表中）
+            let requestedRelationshipType = '好友';
+            if (currentUserData.friendRequests && currentUserData.friendRequests.received) {
+                const request = currentUserData.friendRequests.received.find(r => {
+                    if (typeof r === 'string') return r === targetUsername;
+                    return r.username === targetUsername;
+                });
+                if (request && typeof request === 'object' && request.relationshipType) {
+                    requestedRelationshipType = request.relationshipType;
+                }
+            }
+            
+            if (!currentUserData.friends) {
+                currentUserData.friends = [];
+            }
+            if (!targetUser.friends) {
+                targetUser.friends = [];
+            }
+            
+            // 检查是否已经是好友（兼容旧数据格式）
+            const isAlreadyFriend = currentUserData.friends.some(f => {
+                if (typeof f === 'string') return f === targetUsername;
+                return f.username === targetUsername;
+            });
+            
+            // 添加为好友（使用确认的关系类型）
+            if (!isAlreadyFriend) {
+                currentUserData.friends.push({ username: targetUsername, relationshipType: relationshipType });
+            } else {
+                // 如果已经是好友，更新关系类型
+                const friendIndex = currentUserData.friends.findIndex(f => {
+                    if (typeof f === 'string') return f === targetUsername;
+                    return f.username === targetUsername;
+                });
+                if (friendIndex > -1) {
+                    if (typeof currentUserData.friends[friendIndex] === 'object') {
+                        currentUserData.friends[friendIndex].relationshipType = relationshipType;
+                    } else {
+                        currentUserData.friends[friendIndex] = { username: targetUsername, relationshipType: relationshipType };
+                    }
+                }
+            }
+            
+            const isTargetAlreadyFriend = targetUser.friends.some(f => {
+                if (typeof f === 'string') return f === currentUser.username;
+                return f.username === currentUser.username;
+            });
+            
+            // 对方的好友列表使用对方请求的关系类型
+            if (!isTargetAlreadyFriend) {
+                targetUser.friends.push({ username: currentUser.username, relationshipType: requestedRelationshipType });
+            } else {
+                // 如果已经是好友，更新关系类型
+                const friendIndex = targetUser.friends.findIndex(f => {
+                    if (typeof f === 'string') return f === currentUser.username;
+                    return f.username === currentUser.username;
+                });
+                if (friendIndex > -1) {
+                    if (typeof targetUser.friends[friendIndex] === 'object') {
+                        targetUser.friends[friendIndex].relationshipType = requestedRelationshipType;
+                    } else {
+                        targetUser.friends[friendIndex] = { username: currentUser.username, relationshipType: requestedRelationshipType };
+                    }
+                }
+            }
+            
+            // 更新好友统计数据
+            if (!currentUserData.progress) {
+                currentUserData.progress = {};
+            }
+            if (!currentUserData.progress.stats) {
+                currentUserData.progress.stats = {};
+            }
+            currentUserData.progress.stats.friendsCount = currentUserData.friends.length;
+            
+            if (!targetUser.progress) {
+                targetUser.progress = {};
+            }
+            if (!targetUser.progress.stats) {
+                targetUser.progress.stats = {};
+            }
+            targetUser.progress.stats.friendsCount = targetUser.friends.length;
+            
+            // 从请求列表中移除
+            if (!currentUserData.friendRequests) {
+                currentUserData.friendRequests = { sent: [], received: [] };
+            }
+            if (!targetUser.friendRequests) {
+                targetUser.friendRequests = { sent: [], received: [] };
+            }
+            
+            // 从接收列表中移除（兼容旧数据格式）
+            const receivedIndex = currentUserData.friendRequests.received.findIndex(r => {
+                if (typeof r === 'string') return r === targetUsername;
+                return r.username === targetUsername;
+            });
+            if (receivedIndex > -1) {
+                currentUserData.friendRequests.received.splice(receivedIndex, 1);
+            }
+            
+            // 从对方的发送列表中移除（兼容旧数据格式）
+            const sentIndex = targetUser.friendRequests.sent.findIndex(r => {
+                if (typeof r === 'string') return r === currentUser.username;
+                return r.username === currentUser.username;
+            });
+            if (sentIndex > -1) {
+                targetUser.friendRequests.sent.splice(sentIndex, 1);
+            }
+            
+            localStorage.setItem('whackAMoleUsers', JSON.stringify(users));
+            
+            // 关闭对话框
+            closeRelationshipConfirmModal();
+            
+            alert(`已接受好友请求！您与 ${targetUsername} 的关系类型为：${relationshipType}`);
+            loadFriends(); // 刷新好友列表
+            loadFriendRequests(); // 刷新好友请求列表
+            searchUser(); // 刷新搜索结果
+        }
+        
+        // 拒绝好友请求
+        function rejectFriendRequest(targetUsername) {
+            if (!confirm('确定要拒绝好友请求吗？')) return;
+            
+            const users = JSON.parse(localStorage.getItem('whackAMoleUsers') || '[]');
+            const currentUserData = users.find(u => u.username === currentUser.username);
+            const targetUser = users.find(u => u.username === targetUsername);
+            
+            if (!currentUserData || !targetUser) return;
+            
+            if (!currentUserData.friendRequests) {
+                currentUserData.friendRequests = { sent: [], received: [] };
+            }
+            if (!targetUser.friendRequests) {
+                targetUser.friendRequests = { sent: [], received: [] };
+            }
+            
+            // 从接收列表中移除（兼容旧数据格式）
+            const receivedIndex = currentUserData.friendRequests.received.findIndex(r => {
+                if (typeof r === 'string') return r === targetUsername;
+                return r.username === targetUsername;
+            });
+            if (receivedIndex > -1) {
+                currentUserData.friendRequests.received.splice(receivedIndex, 1);
+            }
+            
+            // 从对方的发送列表中移除（兼容旧数据格式）
+            const sentIndex = targetUser.friendRequests.sent.findIndex(r => {
+                if (typeof r === 'string') return r === currentUser.username;
+                return r.username === currentUser.username;
+            });
+            if (sentIndex > -1) {
+                targetUser.friendRequests.sent.splice(sentIndex, 1);
+            }
+            
+            localStorage.setItem('whackAMoleUsers', JSON.stringify(users));
+            alert('已拒绝好友请求！');
+            loadFriendRequests(); // 刷新好友请求列表
+            searchUser(); // 刷新搜索结果
+        }
+        
+        // 删除好友
+        function removeFriend(targetUsername) {
+            if (!confirm('确定要删除好友吗？')) return;
+            
+            const users = JSON.parse(localStorage.getItem('whackAMoleUsers') || '[]');
+            const currentUserData = users.find(u => u.username === currentUser.username);
+            const targetUser = users.find(u => u.username === targetUsername);
+            
+            if (!currentUserData || !targetUser) return;
+            
+            if (!currentUserData.friends) {
+                currentUserData.friends = [];
+            }
+            if (!targetUser.friends) {
+                targetUser.friends = [];
+            }
+            
+            // 从好友列表中移除（兼容旧数据格式）
+            const friendIndex1 = currentUserData.friends.findIndex(f => {
+                if (typeof f === 'string') return f === targetUsername;
+                return f.username === targetUsername;
+            });
+            if (friendIndex1 > -1) {
+                currentUserData.friends.splice(friendIndex1, 1);
+            }
+            
+            const friendIndex2 = targetUser.friends.findIndex(f => {
+                if (typeof f === 'string') return f === currentUser.username;
+                return f.username === currentUser.username;
+            });
+            if (friendIndex2 > -1) {
+                targetUser.friends.splice(friendIndex2, 1);
+            }
+            
+            // 更新好友统计数据
+            if (currentUserData.progress && currentUserData.progress.stats) {
+                currentUserData.progress.stats.friendsCount = currentUserData.friends.length;
+            }
+            if (targetUser.progress && targetUser.progress.stats) {
+                targetUser.progress.stats.friendsCount = targetUser.friends.length;
+            }
+            
+            localStorage.setItem('whackAMoleUsers', JSON.stringify(users));
+            alert('已删除好友！');
+            loadFriends(); // 刷新好友列表
+            searchUser(); // 刷新搜索结果
+        }
+        
+        // 开始双人游戏
+        function startMultiplayerGame(friendUsername) {
+            // 创建游戏ID
+            const gameId = `multiplayer_${Date.now()}_${currentUser.username}_${friendUsername}`;
+            
+            // 跳转到双人游戏页面
+            window.location.href = `multiplayer-game.html?friend=${friendUsername}&gameId=${gameId}`;
+        }
+        
+        // 加载好友列表
+        function loadFriends() {
+            const users = JSON.parse(localStorage.getItem('whackAMoleUsers') || '[]');
+            const currentUserData = users.find(u => u.username === currentUser.username);
+            const friends = currentUserData?.friends || [];
+            
+            const friendsList = document.getElementById('friendsList');
+            const friendsCount = document.getElementById('friendsCount');
+            
+            friendsCount.textContent = friends.length;
+            
+            if (friends.length === 0) {
+                friendsList.innerHTML = '<p style="color: #999; grid-column: 1/-1;">暂无好友</p>';
+                return;
+            }
+            
+            friendsList.innerHTML = '';
+            const relationships = JSON.parse(localStorage.getItem('friendRelationships') || '[]');
+            
+            friends.forEach(friend => {
+                // 兼容旧数据格式
+                const friendUsername = typeof friend === 'string' ? friend : friend.username;
+                const relationshipType = typeof friend === 'object' ? (friend.relationshipType || '好友') : '好友';
+                
+                const friendUser = users.find(u => u.username === friendUsername);
+                if (!friendUser) return;
+                
+                // 获取关系类型图标
+                const relationship = relationships.find(r => r.name === relationshipType);
+                const relationshipIcon = relationship ? relationship.icon : '👫';
+                
+                const card = document.createElement('div');
+                card.className = 'outfit-card';
+                card.style.cssText = 'padding: 15px; text-align: center; background: white; border-radius: 10px;';
+                
+                // 计算好友的总积分
+                const friendTotalPoints = calculateTotalPoints(friendUser.progress?.scores || {});
+                
+                // 渲染好友的角色形象（使用好友自己的装备数据）
+                const friendEquippedItems = friendUser.progress?.equippedItems || {};
+                const characterPreview = renderFriendCharacter(friendEquippedItems, friendUsername);
+                
+                card.innerHTML = `
+                    <div style="margin-bottom: 10px;">
+                        ${characterPreview}
+                    </div>
+                    <div style="font-size: 1.2em; margin-bottom: 5px; color: #667eea;">${relationshipIcon}</div>
+                    <div class="outfit-name" style="font-size: 1.1em; margin-bottom: 5px; font-weight: bold;">${friendUsername}</div>
+                    <div style="color: #667eea; font-size: 0.9em; margin-bottom: 5px; font-weight: bold;">${relationshipType}</div>
+                    <div style="color: #666; font-size: 0.9em; margin-bottom: 10px;">总积分: ${friendTotalPoints}</div>
+                    <button class="btn" onclick="startMultiplayerGame('${friendUsername}')" style="width: 100%; padding: 5px; margin-bottom: 5px; background: linear-gradient(135deg, #ff9ff3 0%, #f368e0 100%); color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 0.9em; font-weight: bold;">🎮 双人游戏</button>
+                    <button class="btn" onclick="changeRelationship('${friendUsername}')" style="width: 100%; padding: 5px; margin-bottom: 5px; background: #667eea; color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 0.9em;">修改关系</button>
+                    <button class="btn" onclick="removeFriend('${friendUsername}')" style="width: 100%; padding: 5px; background: #dc3545; color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 0.9em;">删除好友</button>
+                `;
+                friendsList.appendChild(card);
+            });
+        }
+        
+        // 渲染好友的角色形象（使用和游戏中一样的小人）
+        function renderFriendCharacter(equippedItems, friendUsername = '') {
+            // 确保使用好友自己的装备数据，而不是当前用户的
+            // equippedItems 参数应该已经是好友的装备数据
+            // 创建角色容器
+            const characterContainer = document.createElement('div');
+            characterContainer.className = 'character-preview';
+            characterContainer.style.cssText = 'width: 80px; height: 100px; margin: 0 auto;';
+            
+            // 创建角色元素
+            const character = document.createElement('div');
+            character.className = 'character';
+            
+            // 检查是否有角色图片（从关卡配置中获取）
+            const levels = JSON.parse(localStorage.getItem('gameLevels') || '[]');
+            let characterImage = null;
+            if (levels.length > 0 && levels[0].config && levels[0].config.character && levels[0].config.character.image) {
+                characterImage = levels[0].config.character.image;
+            }
+            
+            if (characterImage) {
+                const img = document.createElement('img');
+                img.className = 'character-image';
+                img.src = characterImage;
+                img.onload = () => {
+                    character.classList.add('has-image');
+                };
+                img.onerror = () => {
+                    character.classList.remove('has-image');
+                };
+                character.appendChild(img);
+            }
+            
+            // 创建基础身体部分
+            const head = document.createElement('div');
+            head.className = 'character-head';
+            character.appendChild(head);
+            
+            const body = document.createElement('div');
+            body.className = 'character-body';
+            character.appendChild(body);
+            
+            const arms = document.createElement('div');
+            arms.className = 'character-arms';
+            const leftArm = document.createElement('div');
+            leftArm.className = 'character-arm left';
+            const rightArm = document.createElement('div');
+            rightArm.className = 'character-arm right';
+            arms.appendChild(leftArm);
+            arms.appendChild(rightArm);
+            character.appendChild(arms);
+            
+            const legs = document.createElement('div');
+            legs.className = 'character-legs';
+            const leftLeg = document.createElement('div');
+            leftLeg.className = 'character-leg left';
+            const rightLeg = document.createElement('div');
+            rightLeg.className = 'character-leg right';
+            legs.appendChild(leftLeg);
+            legs.appendChild(rightLeg);
+            character.appendChild(legs);
+            
+            // 应用用户装备
+            applyEquipmentToCharacter(character, equippedItems);
+            
+            characterContainer.appendChild(character);
+            return characterContainer.outerHTML;
+        }
+        
+        // 修改好友关系类型（显示选择界面）
+        function changeRelationship(targetUsername) {
+            showRelationshipModal(targetUsername, 'change');
+        }
+        
+        // 修改好友关系类型（执行修改）
+        function changeRelationshipType(targetUsername, relationshipType) {
+            const users = JSON.parse(localStorage.getItem('whackAMoleUsers') || '[]');
+            const currentUserData = users.find(u => u.username === currentUser.username);
+            if (!currentUserData || !currentUserData.friends) return;
+            
+            // 找到当前关系类型
+            const friendIndex = currentUserData.friends.findIndex(f => {
+                if (typeof f === 'string') return f === targetUsername;
+                return f.username === targetUsername;
+            });
+            
+            if (friendIndex === -1) return;
+            
+            // 更新关系类型
+            if (typeof currentUserData.friends[friendIndex] === 'object') {
+                currentUserData.friends[friendIndex].relationshipType = relationshipType;
+            } else {
+                currentUserData.friends[friendIndex] = { username: targetUsername, relationshipType: relationshipType };
+            }
+            
+            localStorage.setItem('whackAMoleUsers', JSON.stringify(users));
+            loadFriends();
+            alert('关系类型已更新！');
+        }
+        
+        // 加载好友请求列表
+        function loadFriendRequests() {
+            const users = JSON.parse(localStorage.getItem('whackAMoleUsers') || '[]');
+            const currentUserData = users.find(u => u.username === currentUser.username);
+            const relationships = JSON.parse(localStorage.getItem('friendRelationships') || '[]');
+            
+            if (!currentUserData || !currentUserData.friendRequests) {
+                document.getElementById('friendRequests').innerHTML = '<p style="color: #999;">暂无好友请求</p>';
+                return;
+            }
+            
+            const sent = currentUserData.friendRequests.sent || [];
+            const received = currentUserData.friendRequests.received || [];
+            
+            if (sent.length === 0 && received.length === 0) {
+                document.getElementById('friendRequests').innerHTML = '<p style="color: #999;">暂无好友请求</p>';
+                return;
+            }
+            
+            let html = '';
+            
+            // 已发送的请求
+            if (sent.length > 0) {
+                html += '<div style="margin-bottom: 20px;"><h4 style="color: #667eea; margin-bottom: 10px;">已发送的请求</h4>';
+                sent.forEach(request => {
+                    // 兼容旧数据格式
+                    const username = typeof request === 'string' ? request : request.username;
+                    const relationshipType = typeof request === 'object' ? (request.relationshipType || '好友') : '好友';
+                    const relationship = relationships.find(r => r.name === relationshipType);
+                    const relationshipIcon = relationship ? relationship.icon : '👫';
+                    
+                    const user = users.find(u => u.username === username);
+                    if (!user) return;
+                    html += `
+                        <div style="padding: 10px; background: #f8f9fa; border-radius: 5px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center;">
+                            <div>
+                                <strong>${username}</strong>
+                                <div style="color: #667eea; font-size: 0.9em; margin-top: 3px;">${relationshipIcon} ${relationshipType}</div>
+                            </div>
+                            <button class="btn" onclick="cancelFriendRequest('${username}')" style="padding: 5px 15px; background: #6c757d; color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 0.9em;">取消请求</button>
+                        </div>
+                    `;
+                });
+                html += '</div>';
+            }
+            
+            // 收到的请求
+            if (received.length > 0) {
+                html += '<div><h4 style="color: #667eea; margin-bottom: 10px;">收到的请求</h4>';
+                received.forEach(request => {
+                    // 兼容旧数据格式
+                    const username = typeof request === 'string' ? request : request.username;
+                    const relationshipType = typeof request === 'object' ? (request.relationshipType || '好友') : '好友';
+                    const relationship = relationships.find(r => r.name === relationshipType);
+                    const relationshipIcon = relationship ? relationship.icon : '👫';
+                    
+                    const user = users.find(u => u.username === username);
+                    if (!user) return;
+                    html += `
+                        <div style="padding: 10px; background: #f8f9fa; border-radius: 5px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center;">
+                            <div>
+                                <strong>${username}</strong>
+                                <div style="color: #667eea; font-size: 0.9em; margin-top: 3px;">${relationshipIcon} ${relationshipType}</div>
+                            </div>
+                            <div style="display: flex; gap: 5px;">
+                                <button class="btn" onclick="acceptFriendRequest('${username}')" style="padding: 5px 15px; background: #28a745; color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 0.9em;">接受</button>
+                                <button class="btn" onclick="rejectFriendRequest('${username}')" style="padding: 5px 15px; background: #dc3545; color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 0.9em;">拒绝</button>
+                            </div>
+                        </div>
+                    `;
+                });
+                html += '</div>';
+            }
+            
+            document.getElementById('friendRequests').innerHTML = html;
+        }
+        
+        // 支持回车键搜索
+        document.getElementById('searchUsername').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                searchUser();
+            }
+        });
+        
+        // ========== 排行榜功能 ==========
+        let currentLeaderboardType = 'total';
+        
+        // 显示/隐藏板块
+        function showSection(section) {
+            const profileSection = document.getElementById('profileSection');
+            const leaderboardSection = document.getElementById('leaderboardSection');
+            
+            if (section === 'profile') {
+                profileSection.style.display = 'block';
+                leaderboardSection.style.display = 'none';
+            } else if (section === 'leaderboard') {
+                profileSection.style.display = 'none';
+                leaderboardSection.style.display = 'block';
+                updateLeaderboard();
+            }
+        }
+        
+        // 显示排行榜
+        function showLeaderboard(type) {
+            currentLeaderboardType = type;
+            
+            // 更新按钮样式
+            document.getElementById('btnTotalLeaderboard').style.background = type === 'total' ? '#667eea' : '#6c757d';
+            document.getElementById('btnFriendsLeaderboard').style.background = type === 'friends' ? '#667eea' : '#6c757d';
+            
+            updateLeaderboard();
+        }
+        
+        // 更新排行榜
+        function updateLeaderboard() {
+            const sortType = document.querySelector('input[name="sortType"]:checked').value;
+            const users = JSON.parse(localStorage.getItem('whackAMoleUsers') || '[]');
+            const allAchievements = JSON.parse(localStorage.getItem('gameAchievements') || '[]');
+            
+            let userList = [];
+            
+            if (currentLeaderboardType === 'friends') {
+                // 好友排行榜：只显示当前用户的好友
+                const currentUserData = users.find(u => u.username === currentUser.username);
+                const friends = currentUserData?.friends || [];
+                userList = users.filter(u => friends.includes(u.username));
+                // 添加当前用户自己
+                userList.push(currentUserData);
+            } else {
+                // 总排行榜：显示所有用户
+                userList = users;
+            }
+            
+            // 计算每个用户的统计数据
+            const userStats = userList.map(user => {
+                const scores = user.progress?.scores || {};
+                const stats = user.progress?.stats || {};
+                const unlockedItems = user.progress?.unlockedItems || [];
+                const achievements = user.progress?.achievements || { levelAchievements: {}, globalAchievements: [] };
+                
+                // 计算总积分
+                let totalScore = 0;
+                for (const scoreDate in scores) {
+                    totalScore += scores[scoreDate] || 0;
+                }
+                
+                // 计算关卡积分（这里简化处理，使用总积分）
+                let levelScore = totalScore;
+                
+                // 计算好友数
+                const friendsCount = user.friends?.length || 0;
+                
+                // 计算收集数
+                const collectedItems = unlockedItems.length;
+                
+                // 计算成就数
+                let achievementsCount = 0;
+                const levelAchievements = achievements.levelAchievements || {};
+                Object.values(levelAchievements).forEach(levelAch => {
+                    achievementsCount += levelAch.length || 0;
+                });
+                achievementsCount += (achievements.globalAchievements || []).length;
+                
+                return {
+                    username: user.username,
+                    totalScore,
+                    levelScore,
+                    friendsCount,
+                    collectedItems,
+                    achievementsCount,
+                    isCurrentUser: user.username === currentUser.username
+                };
+            });
+            
+            // 根据排序类型排序
+            userStats.sort((a, b) => {
+                let valueA, valueB;
+                switch (sortType) {
+                    case 'totalScore':
+                        valueA = a.totalScore;
+                        valueB = b.totalScore;
+                        break;
+                    case 'levelScore':
+                        valueA = a.levelScore;
+                        valueB = b.levelScore;
+                        break;
+                    case 'friendsCount':
+                        valueA = a.friendsCount;
+                        valueB = b.friendsCount;
+                        break;
+                    case 'collectedItems':
+                        valueA = a.collectedItems;
+                        valueB = b.collectedItems;
+                        break;
+                    case 'achievementsCount':
+                        valueA = a.achievementsCount;
+                        valueB = b.achievementsCount;
+                        break;
+                    default:
+                        valueA = a.totalScore;
+                        valueB = b.totalScore;
+                }
+                return valueB - valueA; // 降序排列
+            });
+            
+            // 显示排行榜
+            displayLeaderboard(userStats, sortType);
+        }
+        
+        // 显示排行榜
+        function displayLeaderboard(userStats, sortType) {
+            const container = document.getElementById('leaderboardContent');
+            
+            if (userStats.length === 0) {
+                container.innerHTML = '<p style="color: #999; text-align: center; padding: 20px;">暂无数据</p>';
+                return;
+            }
+            
+            container.innerHTML = '';
+            
+            userStats.forEach((user, index) => {
+                const rank = index + 1;
+                const rankClass = rank === 1 ? 'top1' : rank === 2 ? 'top2' : rank === 3 ? 'top3' : '';
+                const itemClass = user.isCurrentUser ? 'leaderboard-item current-user' : 'leaderboard-item';
+                
+                const item = document.createElement('div');
+                item.className = itemClass;
+                item.innerHTML = `
+                    <div class="leaderboard-rank ${rankClass}">
+                        ${rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : rank}
+                    </div>
+                    <div class="leaderboard-user">
+                        <div class="leaderboard-username">
+                            ${user.username} ${user.isCurrentUser ? '(我)' : ''}
+                        </div>
+                    </div>
+                    <div class="leaderboard-stats">
+                        <div class="leaderboard-stat">
+                            <div class="leaderboard-stat-label">总积分</div>
+                            <div class="leaderboard-stat-value">${user.totalScore}</div>
+                        </div>
+                        <div class="leaderboard-stat">
+                            <div class="leaderboard-stat-label">关卡积分</div>
+                            <div class="leaderboard-stat-value">${user.levelScore}</div>
+                        </div>
+                        <div class="leaderboard-stat">
+                            <div class="leaderboard-stat-label">好友数</div>
+                            <div class="leaderboard-stat-value">${user.friendsCount}</div>
+                        </div>
+                        <div class="leaderboard-stat">
+                            <div class="leaderboard-stat-label">收集数</div>
+                            <div class="leaderboard-stat-value">${user.collectedItems}</div>
+                        </div>
+                        <div class="leaderboard-stat">
+                            <div class="leaderboard-stat-label">成就数</div>
+                            <div class="leaderboard-stat-value">${user.achievementsCount}</div>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(item);
+            });
+        }
+
+        // 初始化事件监听器（只绑定一次）
+        function initEventListeners() {
+            // 积分兑换商店事件委托
+            const rewardsShop = document.getElementById('rewardsShop');
+            if (rewardsShop && !rewardsShop.hasAttribute('data-listener-bound')) {
+                rewardsShop.addEventListener('click', function(e) {
+                    const btn = e.target.closest('.exchange-reward-btn');
+                    if (!btn || btn.disabled) return;
+                    
+                    const rewardIndex = parseInt(btn.getAttribute('data-reward-index'));
+                    console.log('兑换奖励 - rewardIndex:', rewardIndex);
+                    
+                    if (isNaN(rewardIndex) || !window.rewardsData || !window.rewardsData[rewardIndex]) {
+                        alert('奖励数据不存在！');
+                        console.error('奖励索引无效:', rewardIndex, '可用奖励:', window.rewardsData);
+                        return;
+                    }
+                    
+                    const reward = window.rewardsData[rewardIndex];
+                    console.log('兑换奖励:', reward);
+                    
+                    exchangeReward(reward.levelId, reward.name, reward.score || 0);
+                });
+                rewardsShop.setAttribute('data-listener-bound', 'true');
+            }
+            
+            // 衣服装备事件委托
+            const outfitsGrid = document.getElementById('outfitsGrid');
+            if (outfitsGrid && !outfitsGrid.hasAttribute('data-listener-bound')) {
+                outfitsGrid.addEventListener('click', function(e) {
+                    const btn = e.target.closest('.equip-item-btn, .unequip-item-btn');
+                    if (!btn) return;
+                    
+                    e.stopPropagation();
+                    
+                    if (btn.classList.contains('equip-item-btn')) {
+                        const outfitIndex = parseInt(btn.getAttribute('data-outfit-index'));
+                        const type = btn.getAttribute('data-type');
+                        console.log('装备物品 - outfitIndex:', outfitIndex, 'type:', type);
+                        
+                        if (isNaN(outfitIndex) || !window.outfitsData || !window.outfitsData[outfitIndex]) {
+                            alert('物品数据不存在！');
+                            console.error('物品索引无效:', outfitIndex, '可用物品:', window.outfitsData);
+                            return;
+                        }
+                        
+                        const item = window.outfitsData[outfitIndex];
+                        console.log('装备物品:', item);
+                        selectItem(item, type);
+                    } else if (btn.classList.contains('unequip-item-btn')) {
+                        const position = btn.getAttribute('data-position');
+                        unequipItem(position);
+                    }
+                });
+                outfitsGrid.setAttribute('data-listener-bound', 'true');
+            }
+            
+            // 饰品事件委托
+            const accessoriesGrid = document.getElementById('accessoriesGrid');
+            if (accessoriesGrid && !accessoriesGrid.hasAttribute('data-listener-bound')) {
+                accessoriesGrid.addEventListener('click', function(e) {
+                    const btn = e.target.closest('.toggle-accessory-btn');
+                    if (!btn) return;
+                    
+                    e.stopPropagation();
+                    const accessoryIndex = parseInt(btn.getAttribute('data-accessory-index'));
+                    console.log('切换饰品 - accessoryIndex:', accessoryIndex);
+                    
+                    if (isNaN(accessoryIndex) || !window.accessoriesData || !window.accessoriesData[accessoryIndex]) {
+                        alert('饰品数据不存在！');
+                        console.error('饰品索引无效:', accessoryIndex, '可用饰品:', window.accessoriesData);
+                        return;
+                    }
+                    
+                    const accessory = window.accessoriesData[accessoryIndex];
+                    console.log('切换饰品:', accessory);
+                    toggleAccessory(accessory);
+                });
+                accessoriesGrid.setAttribute('data-listener-bound', 'true');
+            }
+            
+            // 音效选择事件委托
+            const soundsGrid = document.getElementById('soundsGrid');
+            if (soundsGrid && !soundsGrid.hasAttribute('data-listener-bound')) {
+                soundsGrid.addEventListener('click', function(e) {
+                    const btn = e.target.closest('.select-sound-btn');
+                    if (!btn) return;
+                    
+                    e.stopPropagation();
+                    const soundIndex = parseInt(btn.getAttribute('data-sound-index'));
+                    console.log('选择音效 - soundIndex:', soundIndex);
+                    
+                    if (isNaN(soundIndex) || !window.soundsData || !window.soundsData[soundIndex]) {
+                        alert('音效数据不存在！');
+                        console.error('音效索引无效:', soundIndex, '可用音效:', window.soundsData);
+                        return;
+                    }
+                    
+                    const sound = window.soundsData[soundIndex];
+                    console.log('选择音效:', sound);
+                    selectSound(sound);
+                });
+                soundsGrid.setAttribute('data-listener-bound', 'true');
+            }
+        }
+        
+        // 初始化
+        loadUserData();
+        
+        // 初始化事件监听器（延迟执行，确保DOM已加载）
+        setTimeout(initEventListeners, 100);
+    </script>
+</body>
+</html>
+

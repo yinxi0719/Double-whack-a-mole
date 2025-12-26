@@ -1,0 +1,4008 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>打地鼠游戏 - 后台管理系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Microsoft YaHei', 'Arial', sans-serif;
+            /* 流动的幻想 - 暖色渐变背景 */
+            background: linear-gradient(135deg, #ffeaa7 0%, #fdcb6e 25%, #e17055 50%, #d63031 75%, #e84393 100%);
+            background-size: 400% 400%;
+            background-attachment: fixed;
+            animation: gradientFlow 15s ease infinite;
+            min-height: 100vh;
+            padding: 20px;
+            color: #2d3436;
+            position: relative;
+            overflow-x: hidden;
+        }
+        
+        @keyframes gradientFlow {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        /* 背景装饰光效 */
+        body::before {
+            content: '';
+            position: fixed;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: 
+                radial-gradient(circle at 20% 30%, rgba(255, 255, 255, 0.3) 0%, transparent 50%),
+                radial-gradient(circle at 80% 70%, rgba(255, 192, 203, 0.3) 0%, transparent 50%);
+            animation: floatGlow 20s ease-in-out infinite;
+            pointer-events: none;
+            z-index: 0;
+        }
+        
+        @keyframes floatGlow {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            33% { transform: translate(30px, -30px) rotate(120deg); }
+            66% { transform: translate(-30px, 30px) rotate(240deg); }
+        }
+
+        .admin-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            /* 暖色半透明背景 */
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(255, 250, 240, 0.95) 100%);
+            position: relative;
+            padding: 30px;
+            z-index: 1;
+            /* 不规则曲线边框 */
+            clip-path: polygon(
+                0% 3%, 3% 0%, 7% 2%, 10% 0%, 
+                15% 3%, 20% 1%, 25% 3%, 30% 0%,
+                35% 2%, 40% 0%, 45% 3%, 50% 1%,
+                55% 3%, 60% 0%, 65% 2%, 70% 0%,
+                75% 3%, 80% 1%, 85% 3%, 90% 0%,
+                95% 2%, 97% 0%, 100% 3%,
+                100% 97%, 97% 100%, 95% 98%, 90% 100%,
+                85% 97%, 80% 99%, 75% 97%, 70% 100%,
+                65% 98%, 60% 100%, 55% 97%, 50% 99%,
+                45% 97%, 40% 100%, 35% 98%, 30% 100%,
+                25% 97%, 20% 99%, 15% 97%, 10% 100%,
+                7% 98%, 3% 100%, 0% 97%
+            );
+            /* 动态发光边框 */
+            box-shadow: 
+                0 0 30px rgba(255, 182, 193, 0.5),
+                0 0 60px rgba(255, 192, 203, 0.3),
+                0 0 90px rgba(255, 182, 193, 0.2),
+                inset 0 0 30px rgba(255, 255, 255, 0.3);
+            animation: containerGlow 3s ease-in-out infinite;
+            backdrop-filter: blur(10px);
+        }
+        
+        @keyframes containerGlow {
+            0%, 100% {
+                box-shadow: 
+                    0 0 30px rgba(255, 182, 193, 0.5),
+                    0 0 60px rgba(255, 192, 203, 0.3),
+                    0 0 90px rgba(255, 182, 193, 0.2),
+                    inset 0 0 30px rgba(255, 255, 255, 0.3);
+            }
+            50% {
+                box-shadow: 
+                    0 0 40px rgba(255, 182, 193, 0.7),
+                    0 0 80px rgba(255, 192, 203, 0.5),
+                    0 0 120px rgba(255, 182, 193, 0.3),
+                    inset 0 0 40px rgba(255, 255, 255, 0.4);
+            }
+        }
+        
+        /* 拟物化纹理叠加 */
+        .admin-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                repeating-linear-gradient(
+                    0deg,
+                    transparent,
+                    transparent 2px,
+                    rgba(255, 255, 255, 0.03) 2px,
+                    rgba(255, 255, 255, 0.03) 4px
+                ),
+                repeating-linear-gradient(
+                    90deg,
+                    transparent,
+                    transparent 2px,
+                    rgba(0, 0, 0, 0.02) 2px,
+                    rgba(0, 0, 0, 0.02) 4px
+                );
+            pointer-events: none;
+            opacity: 0.5;
+        }
+
+        .admin-header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            position: relative;
+            border-bottom: none;
+            z-index: 10;
+        }
+        
+        .admin-header::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60%;
+            height: 3px;
+            background: linear-gradient(90deg, 
+                transparent 0%, 
+                rgba(255, 182, 193, 0.8) 20%, 
+                rgba(255, 192, 203, 0.8) 50%, 
+                rgba(255, 182, 193, 0.8) 80%, 
+                transparent 100%);
+            border-radius: 50px;
+            animation: shimmer 2s ease-in-out infinite;
+            z-index: 11;
+        }
+        
+        @keyframes shimmer {
+            0%, 100% { opacity: 0.6; transform: translateX(-50%) scaleX(1); }
+            50% { opacity: 1; transform: translateX(-50%) scaleX(1.1); }
+        }
+
+        .admin-header h1 {
+            color: #d63031;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            font-weight: 700;
+            text-shadow: 
+                0 0 10px rgba(255, 182, 193, 0.5),
+                0 0 20px rgba(255, 192, 203, 0.3),
+                2px 2px 4px rgba(0, 0, 0, 0.2);
+            position: relative;
+            display: inline-block;
+            animation: titleFloat 3s ease-in-out infinite;
+            z-index: 12;
+        }
+        
+        @keyframes titleFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+
+        .admin-nav {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .nav-btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 20px;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.8) 0%, rgba(255, 250, 240, 0.8) 100%);
+            color: #d63031;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: 600;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+            box-shadow: 
+                0 4px 15px rgba(255, 182, 193, 0.3),
+                inset 0 1px 0 rgba(255, 255, 255, 0.5);
+        }
+        
+        .nav-btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+        
+        .nav-btn:active::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .nav-btn:hover {
+            transform: translateY(-3px) scale(1.05);
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(255, 250, 240, 0.95) 100%);
+            box-shadow: 
+                0 8px 25px rgba(255, 182, 193, 0.5),
+                0 0 20px rgba(255, 192, 203, 0.3),
+                inset 0 1px 0 rgba(255, 255, 255, 0.6);
+            color: #e17055;
+        }
+        
+        .nav-btn:active {
+            transform: translateY(-1px) scale(0.98);
+        }
+
+        .nav-btn.active {
+            background: linear-gradient(135deg, #e17055 0%, #d63031 100%);
+            color: white;
+            box-shadow: 
+                0 4px 15px rgba(214, 48, 49, 0.5),
+                0 0 20px rgba(255, 182, 193, 0.4),
+                inset 0 1px 0 rgba(255, 255, 255, 0.2);
+        }
+        
+        .nav-btn.active:hover {
+            background: linear-gradient(135deg, #f39c12 0%, #e74c3c 100%);
+            box-shadow: 
+                0 8px 25px rgba(214, 48, 49, 0.6),
+                0 0 25px rgba(255, 182, 193, 0.5),
+                inset 0 1px 0 rgba(255, 255, 255, 0.3);
+        }
+
+        .config-section {
+            display: none;
+        }
+
+        .config-section.active {
+            display: block;
+        }
+
+        .section-title {
+            font-size: 1.8em;
+            color: #d63031;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: none;
+            font-weight: 700;
+            text-shadow: 
+                0 0 10px rgba(255, 182, 193, 0.4),
+                1px 1px 2px rgba(0, 0, 0, 0.1);
+            position: relative;
+        }
+        
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100px;
+            height: 3px;
+            background: linear-gradient(90deg, #d63031, #e17055, transparent);
+            border-radius: 50px;
+            animation: titleLine 2s ease-in-out infinite;
+        }
+        
+        @keyframes titleLine {
+            0%, 100% { width: 100px; opacity: 0.8; }
+            50% { width: 150px; opacity: 1; }
+        }
+
+        .config-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .config-card {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.9) 0%, rgba(255, 250, 240, 0.9) 100%);
+            border: none;
+            border-radius: 25px;
+            padding: 25px;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+            box-shadow: 
+                0 8px 32px rgba(255, 182, 193, 0.3),
+                inset 0 1px 0 rgba(255, 255, 255, 0.5);
+        }
+        
+        .config-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255, 192, 203, 0.1) 0%, transparent 70%);
+            animation: cardGlow 4s ease-in-out infinite;
+            pointer-events: none;
+        }
+        
+        @keyframes cardGlow {
+            0%, 100% { transform: translate(0, 0) scale(1); opacity: 0.5; }
+            50% { transform: translate(20px, 20px) scale(1.1); opacity: 0.8; }
+        }
+        
+        .config-card:hover {
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: 
+                0 12px 40px rgba(255, 182, 193, 0.5),
+                0 0 30px rgba(255, 192, 203, 0.3),
+                inset 0 1px 0 rgba(255, 255, 255, 0.6);
+        }
+
+        .config-card h3 {
+            color: #d63031;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+            font-weight: 700;
+            text-shadow: 
+                0 0 10px rgba(255, 182, 193, 0.4),
+                1px 1px 2px rgba(0, 0, 0, 0.1);
+            position: relative;
+            z-index: 1;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #8b949e;
+            font-weight: 500;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px 15px;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(255, 250, 240, 0.95) 100%);
+            border: 2px solid rgba(255, 182, 193, 0.3);
+            border-radius: 15px;
+            font-size: 1em;
+            color: #2d3436;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 
+                0 2px 10px rgba(255, 182, 193, 0.2),
+                inset 0 1px 0 rgba(255, 255, 255, 0.5);
+        }
+        
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #d63031;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 1) 0%, rgba(255, 250, 240, 1) 100%);
+            box-shadow: 
+                0 0 0 4px rgba(214, 48, 49, 0.2),
+                0 4px 15px rgba(255, 182, 193, 0.4),
+                0 0 20px rgba(255, 192, 203, 0.3),
+                inset 0 1px 0 rgba(255, 255, 255, 0.6);
+            transform: translateY(-2px);
+        }
+
+        .form-group input[type="color"] {
+            height: 50px;
+            cursor: pointer;
+        }
+
+        .form-group input[type="file"] {
+            padding: 5px;
+        }
+
+        .preview-area {
+            margin-top: 15px;
+            padding: 20px;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(255, 250, 240, 0.95) 100%);
+            border-radius: 20px;
+            border: 2px dashed rgba(255, 182, 193, 0.5);
+            min-height: 100px;
+            text-align: center;
+            transition: all 0.3s ease;
+            box-shadow: 
+                0 4px 15px rgba(255, 182, 193, 0.2),
+                inset 0 1px 0 rgba(255, 255, 255, 0.5);
+        }
+        
+        .preview-area:hover {
+            border-color: rgba(214, 48, 49, 0.6);
+            box-shadow: 
+                0 6px 20px rgba(255, 182, 193, 0.4),
+                0 0 15px rgba(255, 192, 203, 0.3),
+                inset 0 1px 0 rgba(255, 255, 255, 0.6);
+        }
+
+        .preview-image {
+            max-width: 100%;
+            max-height: 200px;
+            border-radius: 5px;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: 700;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            margin-right: 10px;
+            margin-top: 10px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+        
+        .btn:active::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #e17055 0%, #d63031 100%);
+            color: white;
+            box-shadow: 
+                0 4px 15px rgba(214, 48, 49, 0.4),
+                inset 0 1px 0 rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #f39c12 0%, #e74c3c 100%);
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 
+                0 8px 25px rgba(214, 48, 49, 0.6),
+                0 0 20px rgba(255, 182, 193, 0.4),
+                inset 0 1px 0 rgba(255, 255, 255, 0.3);
+        }
+        
+        .btn-primary:active {
+            transform: translateY(-1px) scale(0.98);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #00b894 0%, #00a085 100%);
+            color: white;
+            box-shadow: 
+                0 4px 15px rgba(0, 184, 148, 0.4),
+                inset 0 1px 0 rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-success:hover {
+            background: linear-gradient(135deg, #00cec9 0%, #00b894 100%);
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 
+                0 8px 25px rgba(0, 184, 148, 0.6),
+                0 0 20px rgba(0, 206, 201, 0.4),
+                inset 0 1px 0 rgba(255, 255, 255, 0.3);
+        }
+        
+        .btn-success:active {
+            transform: translateY(-1px) scale(0.98);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+            color: white;
+            box-shadow: 
+                0 4px 15px rgba(231, 76, 60, 0.4),
+                inset 0 1px 0 rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-danger:hover {
+            background: linear-gradient(135deg, #ec7063 0%, #e74c3c 100%);
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 
+                0 8px 25px rgba(231, 76, 60, 0.6),
+                0 0 20px rgba(236, 112, 99, 0.4),
+                inset 0 1px 0 rgba(255, 255, 255, 0.3);
+        }
+        
+        .btn-danger:active {
+            transform: translateY(-1px) scale(0.98);
+        }
+
+        .btn-warning {
+            background: linear-gradient(135deg, #f39c12 0%, #e67e22 100%);
+            color: white;
+            font-weight: 700;
+            box-shadow: 
+                0 4px 15px rgba(243, 156, 18, 0.4),
+                inset 0 1px 0 rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-warning:hover {
+            background: linear-gradient(135deg, #f1c40f 0%, #f39c12 100%);
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 
+                0 8px 25px rgba(243, 156, 18, 0.6),
+                0 0 20px rgba(241, 196, 15, 0.4),
+                inset 0 1px 0 rgba(255, 255, 255, 0.3);
+        }
+        
+        .btn-warning:active {
+            transform: translateY(-1px) scale(0.98);
+        }
+
+        .level-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .level-card {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.9) 0%, rgba(255, 250, 240, 0.9) 100%);
+            border: none;
+            border-radius: 20px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+            box-shadow: 
+                0 4px 20px rgba(255, 182, 193, 0.3),
+                inset 0 1px 0 rgba(255, 255, 255, 0.5);
+        }
+        
+        .level-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+            transition: left 0.5s;
+        }
+        
+        .level-card:hover::before {
+            left: 100%;
+        }
+        
+        .level-card h3 {
+            color: #d63031;
+            margin-bottom: 10px;
+            font-weight: 700;
+            text-shadow: 
+                0 0 10px rgba(255, 182, 193, 0.4),
+                1px 1px 2px rgba(0, 0, 0, 0.1);
+            position: relative;
+            z-index: 1;
+        }
+        
+        .level-card p {
+            color: #2d3436;
+            margin: 5px 0;
+            position: relative;
+            z-index: 1;
+        }
+
+        .level-card:hover {
+            transform: translateY(-8px) rotate(1deg) scale(1.05);
+            box-shadow: 
+                0 8px 30px rgba(255, 182, 193, 0.6),
+                0 0 25px rgba(255, 192, 203, 0.4),
+                inset 0 1px 0 rgba(255, 255, 255, 0.6);
+        }
+        
+        .level-card.selected {
+            border: 3px solid #d63031;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(255, 250, 240, 0.95) 100%);
+            box-shadow: 
+                0 0 0 5px rgba(214, 48, 49, 0.2),
+                0 8px 30px rgba(255, 182, 193, 0.6),
+                0 0 25px rgba(255, 192, 203, 0.4);
+            animation: selectedPulse 2s ease-in-out infinite;
+        }
+        
+        @keyframes selectedPulse {
+            0%, 100% { 
+                box-shadow: 
+                    0 0 0 5px rgba(214, 48, 49, 0.2),
+                    0 8px 30px rgba(255, 182, 193, 0.6),
+                    0 0 25px rgba(255, 192, 203, 0.4);
+            }
+            50% { 
+                box-shadow: 
+                    0 0 0 8px rgba(214, 48, 49, 0.3),
+                    0 8px 30px rgba(255, 182, 193, 0.8),
+                    0 0 35px rgba(255, 192, 203, 0.6);
+            }
+        }
+
+        .level-card.active {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(255, 250, 240, 0.95) 100%);
+            border: 2px solid #d63031;
+            box-shadow: 
+                0 4px 20px rgba(255, 182, 193, 0.4),
+                inset 0 1px 0 rgba(255, 255, 255, 0.5);
+        }
+
+        .level-card h4 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .level-card p {
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .color-preview {
+            display: inline-block;
+            width: 30px;
+            height: 30px;
+            border-radius: 5px;
+            border: 2px solid #ddd;
+            vertical-align: middle;
+            margin-left: 10px;
+        }
+
+        .message {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .message.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .message.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .message.show {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-container">
+        <div class="admin-header">
+            <h1>🎮 打地鼠游戏 - 后台管理系统</h1>
+            <p>配置游戏关卡、角色、道具和背景</p>
+        </div>
+
+        <div id="message" class="message"></div>
+
+        <div class="admin-nav">
+            <button class="nav-btn active" data-section="levels" onclick="showLevelsSection()">关卡管理</button>
+            <button class="nav-btn" data-section="relationships" onclick="showConfigSection('relationships')">关系类型管理</button>
+        </div>
+        
+        <!-- 关卡配置子导航（选择关卡后显示） -->
+        <div id="levelConfigNav" class="admin-nav" style="display: none; margin-top: 10px; background: #f8f9fa; padding: 10px; border-radius: 10px;">
+            <div style="margin-bottom: 10px; padding: 10px; background: white; border-radius: 5px;">
+                <strong>当前关卡：</strong><span id="currentLevelName">未选择</span>
+                <button class="btn" onclick="showLevelsSection()" style="margin-left: 15px; padding: 5px 15px; font-size: 0.9em; background: #6c757d;">切换关卡</button>
+            </div>
+            <button class="nav-btn" data-section="character" onclick="showConfigSection('character')">人物设置</button>
+            <button class="nav-btn" data-section="hammer" onclick="showConfigSection('hammer')">锤子设置</button>
+            <button class="nav-btn" data-section="mole" onclick="showConfigSection('mole')">地鼠设置</button>
+            <button class="nav-btn" data-section="hole" onclick="showConfigSection('hole')">地洞设置</button>
+            <button class="nav-btn" data-section="background" onclick="showConfigSection('background')">背景设置</button>
+            <button class="nav-btn" data-section="gameboard" onclick="showConfigSection('gameboard')">游戏底版</button>
+            <button class="nav-btn" data-section="title" onclick="showConfigSection('title')">标题设置</button>
+            <button class="nav-btn" data-section="bgm" onclick="showConfigSection('bgm')">背景音乐</button>
+            <button class="nav-btn" data-section="rewards" onclick="showConfigSection('rewards')">奖励设置</button>
+            <button class="nav-btn" data-section="achievements" onclick="showConfigSection('achievements')">成就设置</button>
+        </div>
+
+        <!-- 关卡管理 -->
+        <div id="levels" class="config-section active" style="display: block;">
+            <h2 class="section-title">关卡管理</h2>
+            <button class="btn btn-primary" onclick="createNewLevel()">创建新关卡</button>
+            <div id="levelList" class="level-list"></div>
+            
+            <!-- 当前关卡设置 -->
+            <div id="currentLevelSettings" style="margin-top: 30px; padding: 20px; background: #f8f9fa; border-radius: 10px; display: none;">
+                <h3>当前关卡设置</h3>
+                <div class="form-group" style="margin-top: 15px;">
+                    <label>关卡名称</label>
+                    <input type="text" id="levelName" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 5px;">
+                </div>
+                <div class="form-group" style="margin-top: 15px;">
+                    <label>子关卡数量（这个关卡包含几个小关，使用同一个UI）</label>
+                    <input type="number" id="subLevelCount" min="1" value="1" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 5px;">
+                    <small style="color: #666;">例如：设置为3，表示这个关卡有3个小关，它们使用相同的UI配置</small>
+                </div>
+                <div class="form-group" style="margin-top: 15px;">
+                    <label>时间限制（秒）</label>
+                    <input type="number" id="levelTimeLimit" min="10" value="40" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 5px;">
+                    <small style="color: #666;">难度会根据时间自动梯度提升，无需手动设置</small>
+                </div>
+                <div class="form-group" style="margin-top: 15px;">
+                    <label>关卡图片（用于选择关卡界面显示）</label>
+                    <div style="margin-top: 10px;">
+                        <input type="file" id="levelImageInput" accept="image/*" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 5px; margin-bottom: 10px;" onchange="handleLevelImageUpload(event)">
+                        <small style="color: #666; display: block; margin-bottom: 10px;">建议尺寸：400x300px 或 16:9 比例，支持 JPG、PNG 格式</small>
+                        <div id="levelImagePreview" style="margin-top: 10px; display: none;">
+                            <div style="position: relative; display: inline-block; max-width: 100%;">
+                                <img id="levelImagePreviewImg" src="" alt="关卡图片预览" style="max-width: 100%; max-height: 200px; border-radius: 8px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);">
+                                <button onclick="removeLevelImage()" style="position: absolute; top: 5px; right: 5px; background: rgba(220, 53, 69, 0.9); color: white; border: none; border-radius: 50%; width: 30px; height: 30px; cursor: pointer; font-size: 18px; line-height: 1; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);" title="删除图片">×</button>
+                            </div>
+                        </div>
+                        <div id="currentLevelImageDisplay" style="margin-top: 10px;"></div>
+                    </div>
+                </div>
+                
+                <button class="btn btn-success" onclick="saveLevelSettings()" style="margin-top: 15px;">保存关卡设置</button>
+                <button class="btn btn-danger" onclick="deleteCurrentLevel()" style="margin-top: 15px; background: #dc3545;">删除关卡</button>
+            </div>
+        </div>
+
+        <!-- 人物设置 -->
+        <div id="character" class="config-section" style="display: none;">
+            <h2 class="section-title">人物设置</h2>
+            <div class="config-grid">
+                <div class="config-card">
+                    <h3>外观颜色</h3>
+                    <div class="form-group">
+                        <label>皮肤颜色 <span class="color-preview" id="skinColorPreview"></span></label>
+                        <input type="color" id="skinColor" value="#ffdbac">
+                        <button type="button" class="btn" style="margin-top: 5px; padding: 5px 10px; font-size: 0.9em;" onclick="setTransparent('skinColor')">设为透明</button>
+                    </div>
+                    <div class="form-group">
+                        <label>衣服颜色 <span class="color-preview" id="shirtColorPreview"></span></label>
+                        <input type="color" id="shirtColor" value="#4a90e2">
+                        <button type="button" class="btn" style="margin-top: 5px; padding: 5px 10px; font-size: 0.9em;" onclick="setTransparent('shirtColor')">设为透明</button>
+                    </div>
+                    <div class="form-group">
+                        <label>裤子颜色 <span class="color-preview" id="pantsColorPreview"></span></label>
+                        <input type="color" id="pantsColor" value="#2c3e50">
+                        <button type="button" class="btn" style="margin-top: 5px; padding: 5px 10px; font-size: 0.9em;" onclick="setTransparent('pantsColor')">设为透明</button>
+                    </div>
+                    <div class="form-group">
+                        <label>衣服图案颜色 <span class="color-preview" id="patternColorPreview"></span></label>
+                        <input type="color" id="patternColor" value="#ffffff">
+                        <button type="button" class="btn" style="margin-top: 5px; padding: 5px 10px; font-size: 0.9em;" onclick="setTransparent('patternColor')">设为透明</button>
+                    </div>
+                </div>
+                <div class="config-card">
+                    <h3>人物图片</h3>
+                    <div class="form-group">
+                        <label>上传人物图片（可选）</label>
+                        <input type="file" id="characterImage" accept="image/*">
+                    </div>
+                    <div class="preview-area" id="characterPreview">
+                        <p>预览区域</p>
+                    </div>
+                </div>
+            </div>
+            <div style="display: flex; gap: 10px; margin-top: 20px;">
+                <button class="btn btn-success" onclick="saveCharacterConfig()">保存人物设置</button>
+                <button class="btn btn-warning" onclick="resetCharacterConfig()">重置人物设置</button>
+            </div>
+        </div>
+
+        <!-- 锤子设置 -->
+        <div id="hammer" class="config-section" style="display: none;">
+            <h2 class="section-title">锤子设置</h2>
+            <div class="config-grid">
+                <div class="config-card">
+                    <h3>外观颜色</h3>
+                    <div class="form-group">
+                        <label>锤柄颜色 <span class="color-preview" id="hammerHandleColorPreview"></span></label>
+                        <input type="color" id="hammerHandleColor" value="#8b4513">
+                        <button type="button" class="btn" style="margin-top: 5px; padding: 5px 10px; font-size: 0.9em;" onclick="setTransparent('hammerHandleColor')">设为透明</button>
+                    </div>
+                    <div class="form-group">
+                        <label>锤头颜色 <span class="color-preview" id="hammerHeadColorPreview"></span></label>
+                        <input type="color" id="hammerHeadColor" value="#654321">
+                        <button type="button" class="btn" style="margin-top: 5px; padding: 5px 10px; font-size: 0.9em;" onclick="setTransparent('hammerHeadColor')">设为透明</button>
+                    </div>
+                </div>
+                <div class="config-card">
+                    <h3>锤子图片</h3>
+                    <div class="form-group">
+                        <label>上传锤子图片（可选）</label>
+                        <input type="file" id="hammerImage" accept="image/*">
+                    </div>
+                    <div class="preview-area" id="hammerPreview">
+                        <p>预览区域</p>
+                    </div>
+                </div>
+                <div class="config-card">
+                    <h3>落锤音效</h3>
+                    <div class="form-group">
+                        <label>上传落锤音效文件（可选，支持MP3/WAV/OGG格式）</label>
+                        <input type="file" id="hammerSoundFile" accept="audio/*">
+                    </div>
+                    <div class="form-group">
+                        <label>或输入音效URL</label>
+                        <input type="text" id="hammerSoundUrl" placeholder="https://example.com/sound.mp3">
+                    </div>
+                    <div id="hammerSoundPreview" style="margin-top: 10px;">
+                        <audio id="hammerSoundPlayer" controls style="width: 100%;"></audio>
+                    </div>
+                </div>
+            </div>
+            <div style="display: flex; gap: 10px; margin-top: 20px;">
+                <button class="btn btn-success" onclick="saveHammerConfig()">保存锤子设置</button>
+                <button class="btn btn-warning" onclick="resetHammerConfig()">重置锤子设置</button>
+            </div>
+        </div>
+
+        <!-- 地鼠设置 -->
+        <div id="mole" class="config-section" style="display: none;">
+            <h2 class="section-title">地鼠设置</h2>
+            <div class="config-grid">
+                <div class="config-card">
+                    <h3>正面地鼠</h3>
+                    <div class="form-group">
+                        <label>地鼠名称</label>
+                        <input type="text" id="moleName" value="普通地鼠" placeholder="例如：普通地鼠">
+                    </div>
+                    <div class="form-group">
+                        <label>地鼠说明</label>
+                        <input type="text" id="moleDescription" value="+10 × 难度" placeholder="例如：+10 × 难度">
+                    </div>
+                    <div class="form-group">
+                        <label>积分</label>
+                        <input type="number" id="moleScore" value="10" min="1" placeholder="打中一个获得的积分">
+                        <small style="color: #666;">基础积分，实际得分 = 基础积分 × 难度</small>
+                    </div>
+                    <div class="form-group">
+                        <label>地鼠颜色 <span class="color-preview" id="moleColorPreview"></span></label>
+                        <input type="color" id="moleColor" value="#8b4513">
+                        <button type="button" class="btn" style="margin-top: 5px; padding: 5px 10px; font-size: 0.9em;" onclick="setTransparent('moleColor')">设为透明</button>
+                    </div>
+                    <div class="form-group">
+                        <label>地鼠表情/图标</label>
+                        <input type="text" id="moleEmoji" value="🐹" placeholder="输入emoji或文字">
+                    </div>
+                    <div class="form-group">
+                        <label>上传地鼠图片（可选）</label>
+                        <input type="file" id="moleImage" accept="image/*">
+                    </div>
+                    <div class="preview-area" id="molePreview">
+                        <p>预览区域</p>
+                    </div>
+                </div>
+                <div class="config-card">
+                    <h3>反面对手</h3>
+                    <div class="form-group">
+                        <label>反面对手名称</label>
+                        <input type="text" id="badMoleName" value="反派地鼠" placeholder="例如：反派地鼠">
+                    </div>
+                    <div class="form-group">
+                        <label>反面对手说明</label>
+                        <input type="text" id="badMoleDescription" value="-15 × 难度" placeholder="例如：-15 × 难度">
+                    </div>
+                    <div class="form-group">
+                        <label>扣分</label>
+                        <input type="number" id="badMoleScore" value="15" min="1" placeholder="打中一个扣除的积分">
+                        <small style="color: #666;">基础扣分，实际扣分 = 基础扣分 × 难度</small>
+                    </div>
+                    <div class="form-group">
+                        <label>对手颜色 <span class="color-preview" id="badMoleColorPreview"></span></label>
+                        <input type="color" id="badMoleColor" value="#8b0000">
+                        <button type="button" class="btn" style="margin-top: 5px; padding: 5px 10px; font-size: 0.9em;" onclick="setTransparent('badMoleColor')">设为透明</button>
+                    </div>
+                    <div class="form-group">
+                        <label>对手表情/图标</label>
+                        <input type="text" id="badMoleEmoji" value="🐍" placeholder="输入emoji或文字">
+                    </div>
+                    <div class="form-group">
+                        <label>上传对手图片（可选）</label>
+                        <input type="file" id="badMoleImage" accept="image/*">
+                    </div>
+                    <div class="preview-area" id="badMolePreview">
+                        <p>预览区域</p>
+                    </div>
+                </div>
+                <div class="config-card">
+                    <h3>超级地鼠</h3>
+                    <div class="form-group">
+                        <label>超级地鼠名称</label>
+                        <input type="text" id="superMoleName" value="超级地鼠" placeholder="例如：超级地鼠">
+                    </div>
+                    <div class="form-group">
+                        <label>超级地鼠说明</label>
+                        <input type="text" id="superMoleDescription" value="+30 × 难度 (3倍)" placeholder="例如：+30 × 难度 (3倍)">
+                    </div>
+                    <div class="form-group">
+                        <label>积分</label>
+                        <input type="number" id="superMoleScore" value="30" min="1" placeholder="打中一个获得的积分">
+                        <small style="color: #666;">基础积分，实际得分 = 基础积分 × 难度（通常是普通地鼠的3倍）</small>
+                    </div>
+                    <div class="form-group">
+                        <label>超级地鼠颜色 <span class="color-preview" id="superMoleColorPreview"></span></label>
+                        <input type="color" id="superMoleColor" value="#ffd700">
+                        <button type="button" class="btn" style="margin-top: 5px; padding: 5px 10px; font-size: 0.9em;" onclick="setTransparent('superMoleColor')">设为透明</button>
+                    </div>
+                    <div class="form-group">
+                        <label>超级地鼠表情/图标</label>
+                        <input type="text" id="superMoleEmoji" value="⭐" placeholder="输入emoji或文字">
+                    </div>
+                    <div class="form-group">
+                        <label>上传超级地鼠图片（可选）</label>
+                        <input type="file" id="superMoleImage" accept="image/*">
+                    </div>
+                    <div class="preview-area" id="superMolePreview">
+                        <p>预览区域</p>
+                    </div>
+                </div>
+            </div>
+            <div style="display: flex; gap: 10px; margin-top: 20px;">
+                <button class="btn btn-success" onclick="saveMoleConfig()">保存地鼠设置</button>
+                <button class="btn btn-warning" onclick="resetMoleConfig()">重置地鼠设置</button>
+            </div>
+        </div>
+
+        <!-- 地洞设置 -->
+        <div id="hole" class="config-section" style="display: none;">
+            <h2 class="section-title">地洞设置</h2>
+            <div class="config-grid">
+                <div class="config-card">
+                    <h3>外观颜色</h3>
+                    <div class="form-group">
+                        <label>地洞外圈颜色 <span class="color-preview" id="holeOuterColorPreview"></span></label>
+                        <input type="color" id="holeOuterColor" value="#8b4513">
+                        <button type="button" class="btn" style="margin-top: 5px; padding: 5px 10px; font-size: 0.9em;" onclick="setTransparent('holeOuterColor')">设为透明</button>
+                    </div>
+                    <div class="form-group">
+                        <label>地洞内圈颜色 <span class="color-preview" id="holeInnerColorPreview"></span></label>
+                        <input type="color" id="holeInnerColor" value="#654321">
+                        <button type="button" class="btn" style="margin-top: 5px; padding: 5px 10px; font-size: 0.9em;" onclick="setTransparent('holeInnerColor')">设为透明</button>
+                    </div>
+                </div>
+                <div class="config-card">
+                    <h3>地洞图片</h3>
+                    <div class="form-group">
+                        <label>上传地洞图片（可选）</label>
+                        <input type="file" id="holeImage" accept="image/*">
+                    </div>
+                    <div class="preview-area" id="holePreview">
+                        <p>预览区域</p>
+                    </div>
+                </div>
+            </div>
+            <div style="display: flex; gap: 10px; margin-top: 20px;">
+                <button class="btn btn-success" onclick="saveHoleConfig()">保存地洞设置</button>
+                <button class="btn btn-warning" onclick="resetHoleConfig()">重置地洞设置</button>
+            </div>
+        </div>
+
+        <!-- 背景设置 -->
+        <div id="background" class="config-section" style="display: none;">
+            <h2 class="section-title">背景设置</h2>
+            <div class="config-grid">
+                <div class="config-card">
+                    <h3>背景颜色</h3>
+                    <div class="form-group">
+                        <label>背景渐变色1 <span class="color-preview" id="bgColor1Preview"></span></label>
+                        <input type="color" id="bgColor1" value="#667eea">
+                    </div>
+                    <div class="form-group">
+                        <label>背景渐变色2 <span class="color-preview" id="bgColor2Preview"></span></label>
+                        <input type="color" id="bgColor2" value="#764ba2">
+                        <button type="button" class="btn" style="margin-top: 5px; padding: 5px 10px; font-size: 0.9em;" onclick="setTransparent('bgColor2')">设为透明</button>
+                    </div>
+                </div>
+                <div class="config-card">
+                    <h3>背景图片</h3>
+                    <div class="form-group">
+                        <label>上传背景图片（可选）</label>
+                        <input type="file" id="backgroundImage" accept="image/*">
+                    </div>
+                    <div class="preview-area" id="backgroundPreview">
+                        <p>预览区域</p>
+                    </div>
+                </div>
+            </div>
+            <div style="display: flex; gap: 10px; margin-top: 20px;">
+                <button class="btn btn-success" onclick="saveBackgroundConfig()">保存背景设置</button>
+                <button class="btn btn-warning" onclick="resetBackgroundConfig()">重置背景设置</button>
+            </div>
+        </div>
+
+        <!-- 游戏底版设置 -->
+        <div id="gameboard" class="config-section" style="display: none;">
+            <h2 class="section-title">游戏底版设置</h2>
+            <div class="config-grid">
+                <div class="config-card">
+                    <h3>底版颜色</h3>
+                    <div class="form-group">
+                        <label>底版背景颜色 <span class="color-preview" id="gameboardColorPreview"></span></label>
+                        <input type="color" id="gameboardColor" value="#ffffff">
+                        <button type="button" class="btn" style="margin-top: 5px; padding: 5px 10px; font-size: 0.9em;" onclick="setTransparent('gameboardColor')">设为透明</button>
+                    </div>
+                </div>
+                <div class="config-card">
+                    <h3>底版图片</h3>
+                    <div class="form-group">
+                        <label>上传游戏底版图片（可选）</label>
+                        <input type="file" id="gameboardImage" accept="image/*">
+                    </div>
+                    <div class="preview-area" id="gameboardPreview">
+                        <p>预览区域</p>
+                    </div>
+                </div>
+            </div>
+            <div style="display: flex; gap: 10px; margin-top: 20px;">
+                <button class="btn btn-success" onclick="saveGameboardConfig()">保存游戏底版设置</button>
+                <button class="btn btn-warning" onclick="resetGameboardConfig()">重置游戏底版设置</button>
+            </div>
+        </div>
+
+        <!-- 标题设置 -->
+        <div id="title" class="config-section" style="display: none;">
+            <h2 class="section-title">标题设置</h2>
+            <div class="config-grid">
+                <div class="config-card">
+                    <h3>标题文字</h3>
+                    <div class="form-group">
+                        <label>游戏标题</label>
+                        <input type="text" id="gameTitle" value="🎯 打地鼠" placeholder="输入游戏标题">
+                    </div>
+                    <div class="form-group">
+                        <label>标题颜色 <span class="color-preview" id="titleColorPreview"></span></label>
+                        <input type="color" id="titleColor" value="#333333">
+                        <button type="button" class="btn" style="margin-top: 5px; padding: 5px 10px; font-size: 0.9em;" onclick="setTransparent('titleColor')">设为透明</button>
+                    </div>
+                </div>
+                <div class="config-card">
+                    <h3>标题图片</h3>
+                    <div class="form-group">
+                        <label>上传标题图片（可选，会替换文字标题）</label>
+                        <input type="file" id="titleImage" accept="image/*">
+                    </div>
+                    <div class="preview-area" id="titlePreview">
+                        <p>预览区域</p>
+                    </div>
+                </div>
+            </div>
+            <div style="display: flex; gap: 10px; margin-top: 20px;">
+                <button class="btn btn-success" onclick="saveTitleConfig()">保存标题设置</button>
+                <button class="btn btn-warning" onclick="resetTitleConfig()">重置标题设置</button>
+            </div>
+        </div>
+
+        <!-- 背景音乐设置 -->
+        <div id="bgm" class="config-section" style="display: none;">
+            <h2 class="section-title">背景音乐设置</h2>
+            <div class="config-grid">
+                <div class="config-card">
+                    <h3>背景音乐</h3>
+                    <div class="form-group">
+                        <label>上传背景音乐文件（可选，支持MP3/WAV/OGG格式）</label>
+                        <input type="file" id="bgmFile" accept="audio/*">
+                    </div>
+                    <div class="form-group">
+                        <label>或输入音乐URL</label>
+                        <input type="text" id="bgmUrl" placeholder="https://example.com/bgm.mp3">
+                    </div>
+                    <div id="bgmPreview" style="margin-top: 10px;">
+                        <div id="bgmStatus" style="padding: 10px; background: #f8f9fa; border-radius: 5px; margin-bottom: 10px; display: none;">
+                            <strong>当前BGM：</strong><span id="bgmStatusText">未设置</span>
+                        </div>
+                        <audio id="bgmPlayer" controls style="width: 100%;"></audio>
+                    </div>
+                </div>
+            </div>
+            <div style="display: flex; gap: 10px; margin-top: 20px;">
+                <button class="btn btn-success" onclick="saveBGMConfig()">保存背景音乐设置</button>
+                <button class="btn btn-warning" onclick="resetBGMConfig()">重置背景音乐设置</button>
+            </div>
+        </div>
+
+        <!-- 奖励设置 -->
+        <div id="rewards" class="config-section" style="display: none;">
+            <h2 class="section-title">奖励设置</h2>
+            <p style="margin-bottom: 20px; color: #666;">可以为当前关卡设置多个奖励，玩家可以使用积分兑换这些奖励</p>
+            
+            <div id="rewardsList" style="margin-bottom: 20px;">
+                <!-- 奖励列表将在这里动态生成 -->
+            </div>
+            
+            <div style="padding: 20px; background: #f8f9fa; border-radius: 10px; border: 2px dashed #ddd;">
+                <h3 style="margin-bottom: 15px;">添加新奖励</h3>
+                <div class="form-group">
+                    <label>奖励类型</label>
+                    <select id="newRewardType" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 5px;">
+                        <option value="outfit">衣服/套装</option>
+                        <option value="accessory">饰品</option>
+                        <option value="sound">音效</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>奖励名称</label>
+                    <input type="text" id="newRewardName" placeholder="例如：黄金套装、魔法帽子、重击音效" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 5px;">
+                </div>
+                <div class="form-group">
+                    <label>上传奖励图片/音效</label>
+                    <input type="file" id="newRewardFile" accept="image/*,audio/*" style="width: 100%; padding: 8px;">
+                </div>
+                <div class="preview-area" id="newRewardPreview" style="margin-top: 10px; min-height: 100px;">
+                    <p>预览区域</p>
+                </div>
+                <div class="form-group">
+                    <label>兑换所需积分</label>
+                    <input type="number" id="newRewardScore" placeholder="例如：1000" min="0" value="0" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 5px;">
+                    <small style="color: #666;">玩家累计达到这个积分后可以兑换此奖励</small>
+                </div>
+                <div class="form-group">
+                    <label>叠加位置（仅衣服/饰品有效）</label>
+                    <select id="newRewardPosition" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 5px;">
+                        <option value="body">身体（覆盖全身）</option>
+                        <option value="head">头部</option>
+                        <option value="shirt">衣服</option>
+                        <option value="pants">裤子</option>
+                        <option value="accessory">饰品（叠加）</option>
+                    </select>
+                    <small style="color: #666;">选择叠加位置，可以叠加多个饰品</small>
+                </div>
+                <button class="btn btn-primary" onclick="addReward()" style="margin-top: 15px;">添加奖励</button>
+            </div>
+            
+            <div style="display: flex; gap: 10px; margin-top: 20px;">
+                <button class="btn btn-success" onclick="saveRewardsConfig()">保存奖励设置</button>
+                <button class="btn btn-warning" onclick="resetRewardsConfig()">重置奖励设置</button>
+            </div>
+        </div>
+
+        <!-- 成就设置 -->
+        <div id="achievements" class="config-section" style="display: none;">
+            <h2 class="section-title">成就设置</h2>
+            <p style="margin-bottom: 20px; color: #666;">可以设置关卡成就（每个关卡不同）和总成就（跨关卡）</p>
+            
+            <div style="margin-bottom: 20px;">
+                <button class="btn btn-primary" onclick="showAchievementForm('level')" style="margin-right: 10px;">添加关卡成就</button>
+                <button class="btn btn-primary" onclick="showAchievementForm('global')">添加总成就</button>
+            </div>
+            
+            <!-- 关卡成就列表 -->
+            <div style="margin-bottom: 30px;">
+                <h3 style="margin-bottom: 15px; color: #667eea;">关卡成就</h3>
+                <div id="levelAchievementsList" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 15px;">
+                    <!-- 关卡成就将在这里动态生成 -->
+                </div>
+            </div>
+            
+            <!-- 总成就列表 -->
+            <div style="margin-bottom: 30px;">
+                <h3 style="margin-bottom: 15px; color: #667eea;">总成就</h3>
+                <div id="globalAchievementsList" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 15px;">
+                    <!-- 总成就将在这里动态生成 -->
+                </div>
+            </div>
+            
+            <!-- 添加/编辑成就表单 -->
+            <div id="achievementForm" style="display: none; padding: 20px; background: #f8f9fa; border-radius: 10px; border: 2px dashed #ddd;">
+                <h3 id="achievementFormTitle" style="margin-bottom: 15px;">添加成就</h3>
+                <div class="form-group">
+                    <label>成就类型</label>
+                    <select id="achievementType" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 5px;" onchange="toggleAchievementLevelSelect()">
+                        <option value="level">关卡成就</option>
+                        <option value="global">总成就</option>
+                    </select>
+                </div>
+                <div class="form-group" id="achievementLevelGroup" style="margin-top: 15px;">
+                    <label>所属关卡</label>
+                    <select id="achievementLevelId" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 5px;">
+                        <!-- 关卡选项将动态生成 -->
+                    </select>
+                </div>
+                <div class="form-group" style="margin-top: 15px;">
+                    <label>成就名称</label>
+                    <input type="text" id="achievementName" placeholder="例如：千分达人" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 5px;">
+                </div>
+                <div class="form-group" style="margin-top: 15px;">
+                    <label>成就图标（Emoji）</label>
+                    <input type="text" id="achievementIcon" placeholder="例如：🏆" maxlength="2" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 5px;">
+                </div>
+                <div class="form-group" style="margin-top: 15px;">
+                    <label>成就描述</label>
+                    <textarea id="achievementDescription" placeholder="例如：单局得分达到1000分" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 5px; min-height: 60px;"></textarea>
+                </div>
+                <div class="form-group" style="margin-top: 15px;">
+                    <label>触发条件</label>
+                    <select id="achievementCondition" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 5px;" onchange="toggleAchievementValueGroup()">
+                        <option value="score">单局得分达到</option>
+                        <option value="levelScore">关卡累计积分达到</option>
+                        <option value="totalScore">总积分达到</option>
+                        <option value="newRecord">创造新纪录</option>
+                        <option value="difficulty">难度达到</option>
+                        <option value="completedLevels">完成关卡数达到</option>
+                        <option value="collectedItems">收集物品数达到</option>
+                        <option value="molesHit">打中地鼠数达到</option>
+                        <option value="superMolesHit">打中超级地鼠数达到</option>
+                        <option value="badMolesHit">打中反派数达到</option>
+                        <option value="friendsCount">好友数达到</option>
+                        <option value="wins">赢得比赛次数达到</option>
+                    </select>
+                </div>
+                <div class="form-group" id="achievementValueGroup" style="margin-top: 15px;">
+                    <label>条件数值</label>
+                    <input type="number" id="achievementValue" placeholder="例如：1000" min="0" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 5px;">
+                    <small style="color: #666;">根据触发条件填写相应数值（新纪录条件不需要填写）</small>
+                </div>
+                <div style="display: flex; gap: 10px; margin-top: 20px;">
+                    <button class="btn btn-success" onclick="saveAchievement()">保存成就</button>
+                    <button class="btn btn-warning" onclick="cancelAchievementForm()">取消</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 关系类型管理 -->
+        <div id="relationships" class="config-section" style="display: none;">
+            <h2 class="section-title">关系类型管理</h2>
+            <p style="margin-bottom: 20px; color: #666;">管理好友关系类型，用户可以在添加好友时选择关系类型</p>
+            
+            <div style="margin-bottom: 20px;">
+                <button class="btn btn-primary" onclick="showRelationshipForm()">添加关系类型</button>
+            </div>
+            
+            <div id="relationshipsList" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 15px; margin-bottom: 30px;">
+                <!-- 关系类型将在这里动态生成 -->
+            </div>
+            
+            <!-- 添加/编辑关系类型表单 -->
+            <div id="relationshipForm" style="display: none; padding: 20px; background: #f8f9fa; border-radius: 10px; border: 2px dashed #ddd;">
+                <h3 id="relationshipFormTitle" style="margin-bottom: 15px;">添加关系类型</h3>
+                <div class="form-group">
+                    <label>关系名称</label>
+                    <input type="text" id="relationshipName" placeholder="例如：闺蜜、好友、恋人、兄弟、师徒" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 5px;">
+                </div>
+                <div class="form-group" style="margin-top: 15px;">
+                    <label>关系图标（Emoji）</label>
+                    <input type="text" id="relationshipIcon" placeholder="例如：💕、👫、💑、👬、👨‍🏫" maxlength="2" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 5px;">
+                </div>
+                <div class="form-group" style="margin-top: 15px;">
+                    <label>关系描述（可选）</label>
+                    <input type="text" id="relationshipDescription" placeholder="例如：最好的朋友" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 5px;">
+                </div>
+                <div style="display: flex; gap: 10px; margin-top: 20px;">
+                    <button class="btn btn-success" onclick="saveRelationship()">保存关系类型</button>
+                    <button class="btn btn-warning" onclick="cancelRelationshipForm()">取消</button>
+                </div>
+            </div>
+        </div>
+
+        <div style="margin-top: 40px; padding-top: 20px; border-top: 2px solid #eee; text-align: center;">
+            <button class="btn btn-primary" onclick="exportConfig()">导出配置</button>
+            <button class="btn btn-primary" onclick="importConfig()">导入配置</button>
+            <button class="btn btn-danger" onclick="resetConfig()">重置为默认</button>
+            <a href="whack-a-mole.html" class="btn btn-primary" style="text-decoration: none; display: inline-block;">返回游戏</a>
+        </div>
+    </div>
+
+    <script>
+        // 当前选中的关卡
+        let currentLevel = null;
+        let levels = JSON.parse(localStorage.getItem('gameLevels') || '[]');
+
+        // 检查登录状态和权限
+        function checkAuth() {
+            const currentUser = JSON.parse(localStorage.getItem('whackAMoleCurrentUser') || 'null');
+            if (!currentUser) {
+                window.location.href = 'login.html';
+                return false;
+            }
+            if (currentUser.role !== 'admin') {
+                alert('您没有管理员权限！');
+                window.location.href = 'whack-a-mole.html';
+                return false;
+            }
+            return true;
+        }
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', () => {
+            // 检查权限
+            if (!checkAuth()) {
+                return;
+            }
+            initNavigation();
+            initColorPreviews();
+            initFilePreviews();
+            
+            // 先加载关卡列表
+            loadLevels();
+            
+            // 如果已有关卡，自动选择第一个并显示配置
+            if (levels.length > 0 && currentLevel) {
+                // 延迟一下确保DOM已完全加载
+                setTimeout(() => {
+                    selectLevel(currentLevel);
+                }, 100);
+            } else if (levels.length > 0 && !currentLevel) {
+                // 如果没有当前关卡，选择第一个
+                currentLevel = levels[0];
+                setTimeout(() => {
+                    selectLevel(currentLevel);
+                }, 100);
+            }
+        });
+
+        // 导航切换（已废弃，改用新的导航逻辑）
+        function initNavigation() {
+            // 不再使用原来的导航逻辑
+        }
+        
+        // 显示关卡管理界面
+        function showLevelsSection() {
+            // 隐藏所有配置区域（除了关卡管理）
+            document.querySelectorAll('.config-section').forEach(s => {
+                if (s.id !== 'levels') {
+                    s.style.display = 'none';
+                }
+            });
+            // 显示关卡管理
+            const levelsSection = document.getElementById('levels');
+            if (levelsSection) {
+                levelsSection.style.display = 'block';
+            }
+            // 隐藏关卡配置子导航
+            const levelConfigNav = document.getElementById('levelConfigNav');
+            if (levelConfigNav) {
+                levelConfigNav.style.display = 'none';
+            }
+            // 更新导航按钮状态
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            const levelsBtn = document.querySelector('[data-section="levels"]');
+            if (levelsBtn) {
+                levelsBtn.classList.add('active');
+            }
+        }
+        
+        // 显示配置区域（选择关卡后）
+        function showConfigSection(sectionName) {
+            console.log('=== showConfigSection 被调用 ===');
+            console.log('sectionName:', sectionName);
+            console.log('currentLevel:', currentLevel);
+            
+            // 成就设置和关系类型管理不需要选择关卡
+            if (sectionName !== 'achievements' && sectionName !== 'relationships' && !currentLevel) {
+                console.error('✗ 没有选择关卡！');
+                showMessage('请先选择关卡！', 'error');
+                return;
+            }
+            
+            // 如果显示成就部分，加载成就列表
+            if (sectionName === 'achievements' && typeof loadAchievements === 'function') {
+                loadAchievements();
+            }
+            
+            // 如果显示关系类型部分，加载关系类型列表
+            if (sectionName === 'relationships' && typeof loadRelationships === 'function') {
+                loadRelationships();
+            }
+            
+            // 成就设置和关系类型管理不需要显示子导航栏
+            if (sectionName !== 'achievements' && sectionName !== 'relationships') {
+                // 确保子导航栏是显示的
+                const levelConfigNav = document.getElementById('levelConfigNav');
+                if (levelConfigNav) {
+                    levelConfigNav.style.display = 'block';
+                    levelConfigNav.style.visibility = 'visible';
+                    console.log('✓ 子导航栏已确保显示');
+                } else {
+                    console.error('✗ 子导航栏不存在！');
+                    alert('子导航栏不存在，请刷新页面重试');
+                    return;
+                }
+            } else {
+                // 隐藏子导航栏
+                const levelConfigNav = document.getElementById('levelConfigNav');
+                if (levelConfigNav) {
+                    levelConfigNav.style.display = 'none';
+                }
+            }
+            
+            // 隐藏所有配置区域（包括关卡管理）
+            document.querySelectorAll('.config-section').forEach(s => {
+                s.style.display = 'none';
+            });
+            console.log('✓ 所有配置区域已隐藏');
+            
+            // 显示选中的配置区域
+            const targetSection = document.getElementById(sectionName);
+            console.log('查找配置区域元素:', sectionName, '结果:', targetSection);
+            if (targetSection) {
+                targetSection.style.display = 'block';
+                // 确保元素可见
+                targetSection.style.visibility = 'visible';
+                targetSection.style.opacity = '1';
+                console.log('✓ 配置区域已显示:', sectionName);
+                console.log('✓ 配置区域样式:', {
+                    display: targetSection.style.display,
+                    computedDisplay: window.getComputedStyle(targetSection).display
+                });
+            } else {
+                console.error('✗ 找不到配置区域:', sectionName);
+                console.error('所有config-section元素:', document.querySelectorAll('.config-section'));
+                showMessage('找不到配置区域: ' + sectionName, 'error');
+                return;
+            }
+            
+            // 更新子导航按钮状态
+            const navButtons = document.querySelectorAll('#levelConfigNav .nav-btn');
+            console.log('找到导航按钮数量:', navButtons.length);
+            navButtons.forEach(b => {
+                b.classList.remove('active');
+            });
+            
+            const activeBtn = document.querySelector(`#levelConfigNav .nav-btn[data-section="${sectionName}"]`);
+            if (activeBtn) {
+                activeBtn.classList.add('active');
+                console.log('✓ 导航按钮已激活:', sectionName);
+            } else {
+                console.warn('⚠ 找不到导航按钮:', sectionName);
+                console.warn('所有导航按钮:', document.querySelectorAll('#levelConfigNav .nav-btn'));
+            }
+            
+            console.log('=== showConfigSection 完成 ===');
+        }
+
+        // 颜色预览
+        function initColorPreviews() {
+            const colorInputs = document.querySelectorAll('input[type="color"]');
+            colorInputs.forEach(input => {
+                input.addEventListener('input', (e) => {
+                    const previewId = input.id + 'Preview';
+                    const preview = document.getElementById(previewId);
+                    if (preview) {
+                        preview.style.backgroundColor = e.target.value;
+                    }
+                });
+                // 初始化预览
+                const previewId = input.id + 'Preview';
+                const preview = document.getElementById(previewId);
+                if (preview) {
+                    preview.style.backgroundColor = input.value;
+                }
+            });
+        }
+
+        // 存储图片数据
+        const imageData = {};
+
+        // 文件预览
+        function initFilePreviews() {
+            const fileInputs = document.querySelectorAll('input[type="file"]');
+            fileInputs.forEach(input => {
+                input.addEventListener('change', (e) => {
+                    const file = e.target.files[0];
+                    if (file) {
+                        const reader = new FileReader();
+                        reader.onload = (event) => {
+                            const result = event.target.result;
+                            
+                            // 检查是否是音频文件
+                            if (input.id === 'hammerSoundFile' || input.id === 'bgmFile' || input.id === 'rewardFile' && file.type.startsWith('audio/')) {
+                                // 音频文件处理
+                                if (input.id === 'hammerSoundFile') {
+                                    imageData['hammerSoundFile'] = result;
+                                    const player = document.getElementById('hammerSoundPlayer');
+                                    if (player) {
+                                        player.src = result;
+                                        player.style.display = 'block';
+                                    }
+                                    // 清空URL输入
+                                    document.getElementById('hammerSoundUrl').value = '';
+                                } else if (input.id === 'bgmFile') {
+                                    // 检查文件大小（base64编码后）
+                                    const base64Size = result.length;
+                                    const estimatedOriginalSize = Math.round(base64Size * 0.75); // base64大约比原文件大33%
+                                    
+                                    // localStorage通常限制在5-10MB，我们设置3MB的安全限制
+                                    const maxSize = 3 * 1024 * 1024; // 3MB
+                                    
+                                    if (base64Size > maxSize) {
+                                        alert('文件太大！Base64编码后大小: ' + Math.round(base64Size / 1024) + ' KB\n' +
+                                              '建议使用URL方式，或使用较小的音频文件（建议小于2MB）');
+                                        input.value = ''; // 清空文件选择
+                                        return;
+                                    }
+                                    
+                                    imageData['bgmFile'] = result;
+                                    const player = document.getElementById('bgmPlayer');
+                                    if (player) {
+                                        player.src = result;
+                                        player.style.display = 'block';
+                                    }
+                                    const bgmUrlEl = document.getElementById('bgmUrl');
+                                    if (bgmUrlEl) bgmUrlEl.value = '';
+                                    
+                                    // 更新状态显示
+                                    const bgmStatus = document.getElementById('bgmStatus');
+                                    const bgmStatusText = document.getElementById('bgmStatusText');
+                                    if (bgmStatus && bgmStatusText) {
+                                        bgmStatus.style.display = 'block';
+                                        bgmStatusText.textContent = '新上传文件（' + Math.round(base64Size / 1024) + ' KB）';
+                                        bgmStatusText.style.color = '#ffc107';
+                                    }
+                                } else if (input.id === 'rewardFile' && file.type.startsWith('audio/')) {
+                                    imageData['rewardFile'] = result;
+                                    const preview = document.getElementById('rewardPreview');
+                                    if (preview) {
+                                        preview.innerHTML = `<audio controls src="${result}" style="width: 100%;"></audio>`;
+                                    }
+                                } else if (input.id === 'newRewardFile') {
+                                    // 新奖励文件处理
+                                    imageData['newRewardFile'] = result;
+                                    const preview = document.getElementById('newRewardPreview');
+                                    if (preview) {
+                                        if (file.type.startsWith('audio/')) {
+                                            preview.innerHTML = `<audio controls src="${result}" style="width: 100%;"></audio>`;
+                                        } else if (file.type.startsWith('image/')) {
+                                            preview.innerHTML = `<img src="${result}" class="preview-image" alt="Preview">`;
+                                        }
+                                    }
+                                }
+                            } else {
+                                // 图片文件处理
+                                const previewId = input.id.replace('Image', '').replace('File', '') + 'Preview';
+                                const preview = document.getElementById(previewId);
+                                if (preview) {
+                                    if (input.id === 'rewardFile' && file.type.startsWith('image/')) {
+                                        preview.innerHTML = `<img src="${result}" class="preview-image" alt="Preview">`;
+                                    } else if (input.id === 'newRewardFile' && file.type.startsWith('image/')) {
+                                        preview.innerHTML = `<img src="${result}" class="preview-image" alt="Preview">`;
+                                    } else {
+                                        preview.innerHTML = `<img src="${result}" class="preview-image" alt="Preview">`;
+                                    }
+                                }
+                                // 保存图片数据
+                                imageData[input.id] = result;
+                            }
+                        };
+                        reader.readAsDataURL(file);
+                    }
+                });
+            });
+        }
+
+        // 加载关卡列表
+        function loadLevels() {
+            // 先从localStorage加载数据
+            const savedLevels = localStorage.getItem('gameLevels');
+            if (savedLevels) {
+                try {
+                    const parsed = JSON.parse(savedLevels);
+                    if (Array.isArray(parsed) && parsed.length > 0) {
+                        levels = parsed;
+                        console.log('✓ 从localStorage加载了', levels.length, '个关卡');
+                    }
+                } catch (e) {
+                    console.error('加载关卡数据失败:', e);
+                }
+            }
+            
+            const levelList = document.getElementById('levelList');
+            if (!levelList) {
+                console.error('✗ 找不到levelList元素！');
+                return;
+            }
+            
+            if (levels.length === 0) {
+                // 创建默认关卡
+                createDefaultLevel();
+                // 创建后自动选择并显示配置
+                if (currentLevel) {
+                    setTimeout(() => {
+                        selectLevel(currentLevel);
+                    }, 100);
+                    return; // 直接返回，因为selectLevel会重新调用loadLevels
+                }
+            }
+            
+            levelList.innerHTML = '';
+            levels.forEach((level, index) => {
+                const card = document.createElement('div');
+                card.className = 'level-card';
+                if (level.id === currentLevel?.id) {
+                    card.classList.add('active');
+                }
+                const subLevelCount = level.subLevelCount || 1;
+                card.innerHTML = `
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 15px;">
+                        <div style="flex: 1;">
+                            <h4 style="margin: 0 0 10px 0; color: #667eea;">${level.name}</h4>
+                            <p style="margin: 5px 0; color: #666;">时间: ${level.timeLimit}秒</p>
+                            <p style="margin: 5px 0; color: #666;">子关卡数: ${subLevelCount}</p>
+                            <p style="margin: 5px 0; color: #666; font-size: 0.9em;">难度自动梯度提升</p>
+                        </div>
+                    </div>
+                    <button class="btn btn-primary config-level-btn" data-level-id="${level.id}" style="width: 100%; padding: 10px; font-size: 1em; font-weight: bold; background: #667eea; color: white; border: none; border-radius: 5px; cursor: pointer; margin-top: 10px;">
+                        ⚙️ 配置关卡
+                    </button>
+                `;
+                
+                // 为按钮添加点击事件
+                const button = card.querySelector('.config-level-btn');
+                if (button) {
+                    // 使用onclick属性作为备用方案
+                    button.onclick = function(e) {
+                        e.stopPropagation();
+                        e.preventDefault();
+                        console.log('=== 按钮被点击（onclick） ===');
+                        console.log('关卡ID:', level.id);
+                        console.log('关卡对象:', level);
+                        console.log('事件对象:', e);
+                        
+                        try {
+                            selectLevel(level);
+                        } catch (error) {
+                            console.error('selectLevel执行出错:', error);
+                            console.error('错误堆栈:', error.stack);
+                            alert('选择关卡时出错: ' + error.message);
+                        }
+                        return false;
+                    };
+                    
+                    // 同时添加事件监听器
+                    button.addEventListener('click', function(e) {
+                        e.stopPropagation();
+                        e.preventDefault();
+                        console.log('=== 按钮被点击（addEventListener） ===');
+                        console.log('关卡ID:', level.id);
+                        console.log('关卡对象:', level);
+                        
+                        try {
+                            selectLevel(level);
+                        } catch (error) {
+                            console.error('selectLevel执行出错:', error);
+                            console.error('错误堆栈:', error.stack);
+                            alert('选择关卡时出错: ' + error.message);
+                        }
+                        return false;
+                    });
+                    
+                    console.log('✓ 按钮事件已绑定（双重绑定），关卡:', level.name);
+                } else {
+                    console.error('✗ 找不到配置按钮！');
+                    console.error('卡片HTML:', card.innerHTML.substring(0, 200));
+                }
+                
+                // 保留卡片点击功能（点击卡片其他区域也可以进入配置）
+                card.addEventListener('click', (e) => {
+                    // 如果点击的是按钮，不触发（按钮有自己的事件）
+                    if (e.target.tagName !== 'BUTTON' && !e.target.closest('button')) {
+                        selectLevel(level);
+                    }
+                });
+                levelList.appendChild(card);
+            });
+        }
+
+        // 通过ID选择关卡（用于按钮点击）
+        function selectLevelById(levelId) {
+            const level = levels.find(l => l.id == levelId);
+            if (level) {
+                selectLevel(level);
+            } else {
+                console.error('找不到关卡，ID:', levelId);
+            }
+        }
+
+        // 创建默认关卡
+        function createDefaultLevel() {
+            const defaultLevel = {
+                id: Date.now(),
+                name: '默认关卡',
+                timeLimit: 40,
+                subLevelCount: 1, // 子关卡数量
+                config: getDefaultConfig()
+            };
+            levels.push(defaultLevel);
+            currentLevel = defaultLevel;
+            saveLevels();
+        }
+
+        // 选择关卡
+        function selectLevel(level) {
+            console.log('=== selectLevel 函数被调用 ===');
+            console.log('传入的level参数:', level);
+            
+            if (!level) {
+                console.error('✗ selectLevel: level is null');
+                alert('关卡数据错误，请刷新页面重试');
+                return;
+            }
+            
+            if (!level.id) {
+                console.error('✗ level对象缺少id属性:', level);
+                alert('关卡数据格式错误，请刷新页面重试');
+                return;
+            }
+            
+            console.log('✓ 关卡数据验证通过');
+            console.log('关卡名称:', level.name);
+            console.log('关卡ID:', level.id);
+            
+            // 从localStorage重新读取最新配置，确保使用最新数据
+            const freshLevels = JSON.parse(localStorage.getItem('gameLevels') || '[]');
+            const freshLevel = freshLevels.find(l => l.id == level.id);
+            
+            if (freshLevel) {
+                console.log('从localStorage重新读取的关卡配置:', freshLevel.config);
+                // 使用最新读取的配置
+                currentLevel = freshLevel;
+            } else {
+                currentLevel = level;
+            }
+            
+            console.log('✓ currentLevel已设置:', currentLevel);
+            console.log('currentLevel.config.mole?.name:', currentLevel.config?.mole?.name);
+            
+            // 先加载配置，使用currentLevel的配置（已是最新）
+            loadConfig(currentLevel.config || {});
+            
+            // 显示当前关卡设置
+            const currentLevelSettings = document.getElementById('currentLevelSettings');
+            if (currentLevelSettings) {
+                currentLevelSettings.style.display = 'block';
+            }
+            const levelNameInput = document.getElementById('levelName');
+            if (levelNameInput) {
+                levelNameInput.value = level.name || '';
+            }
+            const subLevelCountInput = document.getElementById('subLevelCount');
+            if (subLevelCountInput) {
+                subLevelCountInput.value = level.subLevelCount || 1;
+            }
+            const levelTimeLimitInput = document.getElementById('levelTimeLimit');
+            if (levelTimeLimitInput) {
+                levelTimeLimitInput.value = level.timeLimit || 40;
+            }
+            
+            // 显示关卡图片
+            const levelImageInput = document.getElementById('levelImageInput');
+            const levelImagePreview = document.getElementById('levelImagePreview');
+            const levelImagePreviewImg = document.getElementById('levelImagePreviewImg');
+            const currentLevelImageDisplay = document.getElementById('currentLevelImageDisplay');
+            
+            if (levelImageInput) {
+                levelImageInput.value = ''; // 清空文件输入
+            }
+            
+            if (level && level.image) {
+                // 显示当前关卡图片
+                if (currentLevelImageDisplay) {
+                    currentLevelImageDisplay.innerHTML = `
+                        <div style="position: relative; display: inline-block; max-width: 100%;">
+                            <p style="margin-bottom: 8px; color: #666; font-size: 0.9em;">当前关卡图片：</p>
+                            <img src="${level.image}" alt="当前关卡图片" style="max-width: 100%; max-height: 200px; border-radius: 8px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);">
+                        </div>
+                    `;
+                }
+                if (levelImagePreview) {
+                    levelImagePreview.style.display = 'none';
+                }
+            } else {
+                if (currentLevelImageDisplay) {
+                    currentLevelImageDisplay.innerHTML = '';
+                }
+                if (levelImagePreview) {
+                    levelImagePreview.style.display = 'none';
+                }
+            }
+            
+            // 加载奖励列表（如果函数存在）
+            if (typeof loadRewardsList === 'function') {
+                try {
+                    loadRewardsList();
+                } catch (e) {
+                    console.warn('加载奖励列表失败:', e);
+                }
+            }
+            
+            // 加载成就列表（如果函数存在）
+            if (typeof loadAchievements === 'function') {
+                try {
+                    loadAchievements();
+                } catch (e) {
+                    console.warn('加载成就列表失败:', e);
+                }
+            } else {
+                console.warn('loadRewardsList函数不存在，跳过加载奖励列表');
+            }
+            
+            // 显示关卡配置子导航 - 这是关键！
+            const levelConfigNav = document.getElementById('levelConfigNav');
+            console.log('查找levelConfigNav元素，结果:', levelConfigNav);
+            if (levelConfigNav) {
+                levelConfigNav.style.display = 'block';
+                levelConfigNav.style.visibility = 'visible';
+                levelConfigNav.style.opacity = '1';
+                console.log('✓ 子导航栏已显示');
+                console.log('✓ 子导航栏样式:', {
+                    display: levelConfigNav.style.display,
+                    visibility: levelConfigNav.style.visibility,
+                    opacity: levelConfigNav.style.opacity
+                });
+            } else {
+                console.error('✗ 找不到levelConfigNav元素！请检查HTML结构');
+                console.error('尝试查找所有admin-nav元素:', document.querySelectorAll('.admin-nav'));
+                alert('无法显示配置菜单，请刷新页面重试');
+                return;
+            }
+            
+            const currentLevelName = document.getElementById('currentLevelName');
+            if (currentLevelName) {
+                currentLevelName.textContent = level.name || '未命名关卡';
+            }
+            
+            // 隐藏关卡管理区域
+            const levelsSection = document.getElementById('levels');
+            if (levelsSection) {
+                levelsSection.style.display = 'none';
+            }
+            
+            // 重新加载关卡列表以更新选中状态（但不重新选择关卡）
+            const savedCurrentLevel = currentLevel;
+            loadLevels();
+            currentLevel = savedCurrentLevel; // 恢复当前关卡
+            
+            // 默认显示人物设置
+            setTimeout(() => {
+                console.log('准备显示人物设置界面...');
+                showConfigSection('character');
+            }, 150);
+        }
+
+        // 创建新关卡
+        function createNewLevel() {
+            console.log('=== 创建新关卡 ===');
+            const name = prompt('请输入关卡名称:');
+            if (!name || !name.trim()) {
+                console.log('用户取消了创建或名称为空');
+                return;
+            }
+            
+            // 确保levels数组存在
+            if (!Array.isArray(levels)) {
+                levels = [];
+            }
+            
+            const newLevel = {
+                id: Date.now(),
+                name: name.trim(),
+                timeLimit: 40,
+                subLevelCount: 1,
+                config: getDefaultConfig()
+            };
+            
+            console.log('创建新关卡:', newLevel);
+            levels.push(newLevel);
+            currentLevel = newLevel;
+            saveLevels();
+            console.log('✓ 关卡已保存，当前关卡数:', levels.length);
+            
+            // 重新加载关卡列表
+            loadLevels();
+            
+            // 选择新创建的关卡
+            setTimeout(() => {
+                selectLevel(newLevel);
+                showMessage('关卡创建成功！', 'success');
+            }, 100);
+        }
+
+        // 获取默认配置
+        function getDefaultConfig() {
+            return {
+                character: {
+                    skinColor: '#ffdbac',
+                    shirtColor: '#4a90e2',
+                    pantsColor: '#2c3e50',
+                    patternColor: '#ffffff'
+                },
+                hammer: {
+                    handleColor: '#8b4513',
+                    headColor: '#654321'
+                },
+                mole: {
+                    color: '#8b4513',
+                    emoji: '🐹'
+                },
+                badMole: {
+                    color: '#8b0000',
+                    emoji: '🐍'
+                },
+                superMole: {
+                    color: '#ffd700',
+                    emoji: '⭐'
+                },
+                hole: {
+                    outerColor: '#8b4513',
+                    innerColor: '#654321'
+                },
+                background: {
+                    color1: '#667eea',
+                    color2: '#764ba2'
+                },
+                gameboard: {
+                    color: '#ffffff'
+                },
+                title: {
+                    text: '🎯 打地鼠',
+                    color: '#333333'
+                }
+            };
+        }
+
+        // 保存配置
+        function saveLevels() {
+            try {
+                // 确保currentLevel的配置也被同步到levels数组
+                if (currentLevel && currentLevel.id) {
+                    const levelIndex = levels.findIndex(l => l.id == currentLevel.id);
+                    if (levelIndex !== -1) {
+                        // 深度复制配置，确保所有属性都被保存
+                        levels[levelIndex] = JSON.parse(JSON.stringify(currentLevel));
+                        console.log('同步currentLevel到levels数组，关卡ID:', currentLevel.id);
+                        console.log('同步后的mole.name:', levels[levelIndex].config?.mole?.name);
+                    }
+                }
+                
+                const dataStr = JSON.stringify(levels);
+                const dataSize = new Blob([dataStr]).size;
+                console.log('保存数据大小:', Math.round(dataSize / 1024), 'KB');
+                
+                // 检查数据大小（localStorage通常限制在5-10MB）
+                if (dataSize > 4 * 1024 * 1024) { // 4MB警告
+                    console.warn('⚠ 数据较大，可能接近存储限制');
+                }
+                
+                localStorage.setItem('gameLevels', dataStr);
+                // 设置配置更新时间戳，通知游戏界面重新加载
+                localStorage.setItem('gameConfigUpdated', Date.now().toString());
+                
+                console.log('配置已保存到localStorage');
+            } catch (error) {
+                if (error.name === 'QuotaExceededError' || error.message.includes('quota')) {
+                    console.error('✗ 存储空间不足！数据大小:', Math.round(new Blob([JSON.stringify(levels)]).size / 1024), 'KB');
+                    throw new Error('存储空间不足！请删除一些关卡或使用较小的文件。');
+                } else {
+                    throw error;
+                }
+            }
+        }
+
+        // 加载当前配置
+        function loadCurrentConfig() {
+            if (levels.length > 0 && !currentLevel) {
+                currentLevel = levels[0];
+            }
+            if (currentLevel) {
+                loadConfig(currentLevel.config);
+                // 如果已有关卡，显示子导航栏
+                const levelConfigNav = document.getElementById('levelConfigNav');
+                if (levelConfigNav) {
+                    levelConfigNav.style.display = 'block';
+                }
+                const currentLevelName = document.getElementById('currentLevelName');
+                if (currentLevelName) {
+                    currentLevelName.textContent = currentLevel.name || '未命名关卡';
+                }
+                // 隐藏关卡管理区域
+                const levelsSection = document.getElementById('levels');
+                if (levelsSection) {
+                    levelsSection.style.display = 'none';
+                }
+                // 默认显示人物设置
+                showConfigSection('character');
+            } else {
+                // 没有关卡时，隐藏子导航栏
+                const levelConfigNav = document.getElementById('levelConfigNav');
+                if (levelConfigNav) {
+                    levelConfigNav.style.display = 'none';
+                }
+            }
+        }
+
+        // 加载配置到表单
+        function loadConfig(config) {
+            if (!config) return;
+            
+            
+            // 人物
+            if (config.character) {
+                const skinColorEl = document.getElementById('skinColor');
+                const shirtColorEl = document.getElementById('shirtColor');
+                const pantsColorEl = document.getElementById('pantsColor');
+                const patternColorEl = document.getElementById('patternColor');
+                
+                if (skinColorEl) skinColorEl.value = config.character.skinColor || '#ffdbac';
+                if (shirtColorEl) shirtColorEl.value = config.character.shirtColor || '#4a90e2';
+                if (pantsColorEl) pantsColorEl.value = config.character.pantsColor || '#2c3e50';
+                if (patternColorEl) patternColorEl.value = config.character.patternColor || '#ffffff';
+                
+                // 加载人物图片
+                if (config.character.image) {
+                    imageData['characterImage'] = config.character.image;
+                    const preview = document.getElementById('characterPreview');
+                    if (preview) {
+                        preview.innerHTML = `<img src="${config.character.image}" class="preview-image" alt="Preview">`;
+                    }
+                }
+            }
+            
+            // 锤子
+            if (config.hammer) {
+                const hammerHandleColorEl = document.getElementById('hammerHandleColor');
+                const hammerHeadColorEl = document.getElementById('hammerHeadColor');
+                
+                if (hammerHandleColorEl) hammerHandleColorEl.value = config.hammer.handleColor || '#8b4513';
+                if (hammerHeadColorEl) hammerHeadColorEl.value = config.hammer.headColor || '#654321';
+                
+                // 加载锤子图片
+                if (config.hammer.image) {
+                    imageData['hammerImage'] = config.hammer.image;
+                    const preview = document.getElementById('hammerPreview');
+                    if (preview) {
+                        preview.innerHTML = `<img src="${config.hammer.image}" class="preview-image" alt="Preview">`;
+                    }
+                }
+                
+                // 加载锤子音效
+                const hammerSoundUrlEl = document.getElementById('hammerSoundUrl');
+                if (config.hammer.sound) {
+                    // 判断是URL还是Base64数据
+                    if (config.hammer.sound.startsWith('http://') || config.hammer.sound.startsWith('https://')) {
+                        // 是URL
+                        if (hammerSoundUrlEl) hammerSoundUrlEl.value = config.hammer.sound;
+                        delete imageData['hammerSoundFile'];
+                        const player = document.getElementById('hammerSoundPlayer');
+                        if (player) {
+                            player.src = config.hammer.sound;
+                            player.style.display = 'block';
+                        }
+                    } else {
+                        // 是Base64数据
+                        imageData['hammerSoundFile'] = config.hammer.sound;
+                        if (hammerSoundUrlEl) hammerSoundUrlEl.value = '';
+                        const player = document.getElementById('hammerSoundPlayer');
+                        if (player) {
+                            player.src = config.hammer.sound;
+                            player.style.display = 'block';
+                        }
+                    }
+                } else {
+                    if (hammerSoundUrlEl) hammerSoundUrlEl.value = '';
+                    delete imageData['hammerSoundFile'];
+                    const player = document.getElementById('hammerSoundPlayer');
+                    if (player) {
+                        player.src = '';
+                        player.style.display = 'none';
+                    }
+                }
+            }
+            
+            // 地鼠
+            if (config.mole) {
+                const moleNameEl = document.getElementById('moleName');
+                const moleDescEl = document.getElementById('moleDescription');
+                const moleScoreEl = document.getElementById('moleScore');
+                const moleColorEl = document.getElementById('moleColor');
+                const moleEmojiEl = document.getElementById('moleEmoji');
+                
+                if (moleNameEl) moleNameEl.value = config.mole.name || '普通地鼠';
+                if (moleDescEl) moleDescEl.value = config.mole.description || '+10 × 难度';
+                if (moleScoreEl) moleScoreEl.value = config.mole.score || 10;
+                if (moleColorEl) moleColorEl.value = config.mole.color || '#8b4513';
+                if (moleEmojiEl) moleEmojiEl.value = config.mole.emoji || '🐹';
+                
+                // 加载地鼠图片
+                if (config.mole.image) {
+                    imageData['moleImage'] = config.mole.image;
+                    const preview = document.getElementById('molePreview');
+                    if (preview) {
+                        preview.innerHTML = `<img src="${config.mole.image}" class="preview-image" alt="Preview">`;
+                    }
+                }
+            }
+            
+            if (config.badMole) {
+                const badMoleNameEl = document.getElementById('badMoleName');
+                const badMoleDescEl = document.getElementById('badMoleDescription');
+                const badMoleScoreEl = document.getElementById('badMoleScore');
+                const badMoleColorEl = document.getElementById('badMoleColor');
+                const badMoleEmojiEl = document.getElementById('badMoleEmoji');
+                
+                if (badMoleNameEl) badMoleNameEl.value = config.badMole.name || '反派地鼠';
+                if (badMoleDescEl) badMoleDescEl.value = config.badMole.description || '-15 × 难度';
+                if (badMoleScoreEl) badMoleScoreEl.value = config.badMole.score || 15;
+                if (badMoleColorEl) badMoleColorEl.value = config.badMole.color || '#8b0000';
+                if (badMoleEmojiEl) badMoleEmojiEl.value = config.badMole.emoji || '🐍';
+                
+                // 加载反面对手图片
+                if (config.badMole.image) {
+                    imageData['badMoleImage'] = config.badMole.image;
+                    const preview = document.getElementById('badMolePreview');
+                    if (preview) {
+                        preview.innerHTML = `<img src="${config.badMole.image}" class="preview-image" alt="Preview">`;
+                    }
+                }
+            }
+            
+            // 超级地鼠
+            if (config.superMole) {
+                const superMoleNameEl = document.getElementById('superMoleName');
+                const superMoleDescEl = document.getElementById('superMoleDescription');
+                const superMoleScoreEl = document.getElementById('superMoleScore');
+                const superMoleColorEl = document.getElementById('superMoleColor');
+                const superMoleEmojiEl = document.getElementById('superMoleEmoji');
+                
+                if (superMoleNameEl) superMoleNameEl.value = config.superMole.name || '超级地鼠';
+                if (superMoleDescEl) superMoleDescEl.value = config.superMole.description || '+30 × 难度 (3倍)';
+                if (superMoleScoreEl) superMoleScoreEl.value = config.superMole.score || 30;
+                if (superMoleColorEl) superMoleColorEl.value = config.superMole.color || '#ffd700';
+                if (superMoleEmojiEl) superMoleEmojiEl.value = config.superMole.emoji || '⭐';
+                
+                // 加载超级地鼠图片
+                if (config.superMole.image) {
+                    imageData['superMoleImage'] = config.superMole.image;
+                    const preview = document.getElementById('superMolePreview');
+                    if (preview) {
+                        preview.innerHTML = `<img src="${config.superMole.image}" class="preview-image" alt="Preview">`;
+                    }
+                }
+            }
+            
+            // 地洞
+            if (config.hole) {
+                const holeOuterColorEl = document.getElementById('holeOuterColor');
+                const holeInnerColorEl = document.getElementById('holeInnerColor');
+                
+                if (holeOuterColorEl) holeOuterColorEl.value = config.hole.outerColor || '#8b4513';
+                if (holeInnerColorEl) holeInnerColorEl.value = config.hole.innerColor || '#654321';
+                
+                // 加载地洞图片
+                if (config.hole.image) {
+                    imageData['holeImage'] = config.hole.image;
+                    const preview = document.getElementById('holePreview');
+                    if (preview) {
+                        preview.innerHTML = `<img src="${config.hole.image}" class="preview-image" alt="Preview">`;
+                    }
+                }
+            }
+            
+            // 背景
+            if (config.background) {
+                const bgColor1El = document.getElementById('bgColor1');
+                const bgColor2El = document.getElementById('bgColor2');
+                
+                if (bgColor1El) bgColor1El.value = config.background.color1 || '#667eea';
+                if (bgColor2El) bgColor2El.value = config.background.color2 || '#764ba2';
+                
+                // 加载背景图片
+                if (config.background.image) {
+                    imageData['backgroundImage'] = config.background.image;
+                    const preview = document.getElementById('backgroundPreview');
+                    if (preview) {
+                        preview.innerHTML = `<img src="${config.background.image}" class="preview-image" alt="Preview">`;
+                    }
+                }
+            }
+            
+            // 游戏底版
+            if (config.gameboard) {
+                const setColorInput = (id, value) => {
+                    const input = document.getElementById(id);
+                    if (input) {
+                        if (value === 'transparent') {
+                            input.value = '#000000';
+                            input.dataset.transparent = 'true';
+                        } else {
+                            input.value = value || input.value;
+                            input.dataset.transparent = 'false';
+                        }
+                    }
+                };
+                
+                setColorInput('gameboardColor', config.gameboard.color);
+                
+                // 加载游戏底版图片
+                if (config.gameboard.image) {
+                    imageData['gameboardImage'] = config.gameboard.image;
+                    const preview = document.getElementById('gameboardPreview');
+                    if (preview) {
+                        preview.innerHTML = `<img src="${config.gameboard.image}" class="preview-image" alt="Preview">`;
+                    }
+                }
+            }
+            
+            // 标题
+            if (config.title) {
+                const gameTitleEl = document.getElementById('gameTitle');
+                if (gameTitleEl) gameTitleEl.value = config.title.text || '🎯 打地鼠';
+                
+                const setColorInput = (id, value) => {
+                    const input = document.getElementById(id);
+                    if (input) {
+                        if (value === 'transparent') {
+                            input.value = '#000000';
+                            input.dataset.transparent = 'true';
+                        } else {
+                            input.value = value || input.value;
+                            input.dataset.transparent = 'false';
+                        }
+                    }
+                };
+                
+                setColorInput('titleColor', config.title.color);
+                
+                // 加载标题图片
+                if (config.title.image) {
+                    imageData['titleImage'] = config.title.image;
+                    const preview = document.getElementById('titlePreview');
+                    if (preview) {
+                        preview.innerHTML = `<img src="${config.title.image}" class="preview-image" alt="Preview">`;
+                    }
+                }
+            }
+            
+            // 背景音乐
+            const bgmStatus = document.getElementById('bgmStatus');
+            const bgmStatusText = document.getElementById('bgmStatusText');
+            const bgmPlayer = document.getElementById('bgmPlayer');
+            
+            if (config.bgm) {
+                console.log('加载BGM配置:', {
+                    hasFile: !!config.bgm.file,
+                    hasUrl: !!config.bgm.url,
+                    fileLength: config.bgm.file ? config.bgm.file.length : 0
+                });
+                
+                const bgmUrlEl = document.getElementById('bgmUrl');
+                if (bgmUrlEl) bgmUrlEl.value = config.bgm.url || '';
+                
+                if (config.bgm.file) {
+                    // 加载已保存的文件到imageData，确保保存时不会丢失
+                    imageData['bgmFile'] = config.bgm.file;
+                    console.log('✓ 已加载BGM文件到imageData，长度:', config.bgm.file.length);
+                    
+                    // 显示状态
+                    if (bgmStatus && bgmStatusText) {
+                        bgmStatus.style.display = 'block';
+                        bgmStatusText.textContent = '已上传文件（' + Math.round(config.bgm.file.length / 1024) + ' KB）';
+                        bgmStatusText.style.color = '#28a745';
+                    }
+                    
+                    // 显示播放器
+                    if (bgmPlayer) {
+                        bgmPlayer.src = config.bgm.file;
+                        bgmPlayer.style.display = 'block';
+                    }
+                } else if (config.bgm.url) {
+                    // 如果有URL，显示播放器
+                    console.log('✓ 已加载BGM URL:', config.bgm.url);
+                    
+                    // 显示状态
+                    if (bgmStatus && bgmStatusText) {
+                        bgmStatus.style.display = 'block';
+                        bgmStatusText.textContent = 'URL: ' + config.bgm.url;
+                        bgmStatusText.style.color = '#667eea';
+                    }
+                    
+                    // 显示播放器
+                    if (bgmPlayer) {
+                        bgmPlayer.src = config.bgm.url;
+                        bgmPlayer.style.display = 'block';
+                    }
+                } else {
+                    // 如果没有BGM，隐藏播放器和状态
+                    if (bgmStatus) {
+                        bgmStatus.style.display = 'none';
+                    }
+                    if (bgmPlayer) {
+                        bgmPlayer.src = '';
+                        bgmPlayer.style.display = 'none';
+                    }
+                }
+            } else {
+                // 如果没有BGM配置，清空表单和预览
+                console.log('⚠ 没有BGM配置');
+                const bgmUrlEl = document.getElementById('bgmUrl');
+                if (bgmUrlEl) bgmUrlEl.value = '';
+                
+                if (bgmStatus) {
+                    bgmStatus.style.display = 'block';
+                    if (bgmStatusText) {
+                        bgmStatusText.textContent = '未设置';
+                        bgmStatusText.style.color = '#6c757d';
+                    }
+                }
+                
+                if (bgmPlayer) {
+                    bgmPlayer.src = '';
+                    bgmPlayer.style.display = 'none';
+                }
+                // 不清空imageData，保留已上传的文件（如果有）
+            }
+            
+            // 奖励（旧版兼容，现在使用rewards数组）
+            if (config.reward) {
+                const rewardTypeEl = document.getElementById('rewardType');
+                const rewardNameEl = document.getElementById('rewardName');
+                const rewardScoreEl = document.getElementById('rewardScore');
+                const rewardPositionEl = document.getElementById('rewardPosition');
+                
+                if (rewardTypeEl) rewardTypeEl.value = config.reward.type || 'outfit';
+                if (rewardNameEl) rewardNameEl.value = config.reward.name || '';
+                if (rewardScoreEl) rewardScoreEl.value = config.reward.score || 0;
+                if (rewardPositionEl) rewardPositionEl.value = config.reward.position || 'body';
+                if (config.reward.file) {
+                    imageData['rewardFile'] = config.reward.file;
+                    const preview = document.getElementById('rewardPreview');
+                    if (preview) {
+                        if (config.reward.type === 'sound') {
+                            preview.innerHTML = `<audio controls src="${config.reward.file}" style="width: 100%;"></audio>`;
+                        } else {
+                            preview.innerHTML = `<img src="${config.reward.file}" class="preview-image" alt="Preview">`;
+                        }
+                    }
+                }
+            }
+            
+            initColorPreviews();
+            
+        }
+
+        // 保存人物配置
+        function saveCharacterConfig() {
+            if (!currentLevel) {
+                showMessage('请先选择或创建关卡！', 'error');
+                return;
+            }
+            
+            if (!currentLevel.config) {
+                currentLevel.config = {};
+            }
+            if (!currentLevel.config.character) {
+                currentLevel.config.character = {};
+            }
+            
+            // 检查透明颜色
+            const getColorValue = (id) => {
+                const input = document.getElementById(id);
+                return input && input.dataset.transparent === 'true' ? 'transparent' : input.value;
+            };
+            
+            currentLevel.config.character = {
+                skinColor: getColorValue('skinColor'),
+                shirtColor: getColorValue('shirtColor'),
+                pantsColor: getColorValue('pantsColor'),
+                patternColor: getColorValue('patternColor')
+            };
+            
+            // 保存人物图片
+            if (imageData['characterImage']) {
+                currentLevel.config.character.image = imageData['characterImage'];
+            }
+            
+            saveLevels();
+            showMessage('人物设置已保存！', 'success');
+        }
+
+        // 保存锤子配置
+        function saveHammerConfig() {
+            if (!currentLevel) {
+                showMessage('请先选择或创建关卡！', 'error');
+                return;
+            }
+            
+            if (!currentLevel.config) {
+                currentLevel.config = {};
+            }
+            if (!currentLevel.config.hammer) {
+                currentLevel.config.hammer = {};
+            }
+            
+            currentLevel.config.hammer = {
+                handleColor: document.getElementById('hammerHandleColor').value,
+                headColor: document.getElementById('hammerHeadColor').value
+            };
+            
+            // 保存锤子图片
+            if (imageData['hammerImage']) {
+                currentLevel.config.hammer.image = imageData['hammerImage'];
+            }
+            
+            // 保存落锤音效
+            const soundUrl = document.getElementById('hammerSoundUrl').value.trim();
+            if (soundUrl) {
+                // 如果输入了URL，优先使用URL
+                currentLevel.config.hammer.sound = soundUrl;
+                // 清除文件数据（避免冲突）
+                delete imageData['hammerSoundFile'];
+            } else if (imageData['hammerSoundFile']) {
+                // 如果上传了文件，使用文件（Base64）
+                currentLevel.config.hammer.sound = imageData['hammerSoundFile'];
+            }
+            // 注意：如果既没有URL也没有新文件，保留原有配置（不删除sound属性）
+            
+            saveLevels();
+            // 重新加载配置以确保表单显示正确
+            loadConfig(currentLevel.config);
+            showMessage('锤子设置已保存！', 'success');
+        }
+
+        // 保存地鼠配置
+        function saveMoleConfig() {
+            if (!currentLevel) {
+                showMessage('请先选择或创建关卡！', 'error');
+                return;
+            }
+            
+            if (!currentLevel.config) {
+                currentLevel.config = {};
+            }
+            
+            // 确保mole、badMole、superMole对象存在
+            if (!currentLevel.config.mole) {
+                currentLevel.config.mole = {};
+            }
+            if (!currentLevel.config.badMole) {
+                currentLevel.config.badMole = {};
+            }
+            if (!currentLevel.config.superMole) {
+                currentLevel.config.superMole = {};
+            }
+            
+            // 检查透明颜色
+            const getColorValue = (id) => {
+                const input = document.getElementById(id);
+                return input && input.dataset.transparent === 'true' ? 'transparent' : input.value;
+            };
+            
+            // 获取输入值，确保即使为空也保存
+            const moleNameEl = document.getElementById('moleName');
+            const moleDescEl = document.getElementById('moleDescription');
+            const moleScoreEl = document.getElementById('moleScore');
+            const moleEmojiEl = document.getElementById('moleEmoji');
+            
+            // 确保mole对象存在
+            if (!currentLevel.config.mole) {
+                currentLevel.config.mole = {};
+            }
+            
+            // 更新mole配置，保留原有属性（如image）
+            currentLevel.config.mole.name = (moleNameEl && moleNameEl.value && moleNameEl.value.trim()) ? moleNameEl.value.trim() : '普通地鼠';
+            currentLevel.config.mole.description = (moleDescEl && moleDescEl.value && moleDescEl.value.trim()) ? moleDescEl.value.trim() : '+10 × 难度';
+            currentLevel.config.mole.score = (moleScoreEl && moleScoreEl.value) ? parseInt(moleScoreEl.value) : 10;
+            currentLevel.config.mole.color = getColorValue('moleColor');
+            currentLevel.config.mole.emoji = (moleEmojiEl && moleEmojiEl.value) ? moleEmojiEl.value : '🐹';
+            
+            console.log('保存普通地鼠配置:', currentLevel.config.mole);
+            console.log('moleNameEl.value:', moleNameEl?.value);
+            console.log('保存的name值:', currentLevel.config.mole.name);
+            
+            // 保存地鼠图片
+            if (imageData['moleImage']) {
+                currentLevel.config.mole.image = imageData['moleImage'];
+            }
+            
+            // 获取反面对手输入值
+            const badMoleNameEl = document.getElementById('badMoleName');
+            const badMoleDescEl = document.getElementById('badMoleDescription');
+            const badMoleScoreEl = document.getElementById('badMoleScore');
+            const badMoleEmojiEl = document.getElementById('badMoleEmoji');
+            
+            // 确保badMole对象存在
+            if (!currentLevel.config.badMole) {
+                currentLevel.config.badMole = {};
+            }
+            
+            // 更新badMole配置，保留原有属性（如image）
+            currentLevel.config.badMole.name = (badMoleNameEl && badMoleNameEl.value && badMoleNameEl.value.trim()) ? badMoleNameEl.value.trim() : '反派地鼠';
+            currentLevel.config.badMole.description = (badMoleDescEl && badMoleDescEl.value && badMoleDescEl.value.trim()) ? badMoleDescEl.value.trim() : '-15 × 难度';
+            currentLevel.config.badMole.score = (badMoleScoreEl && badMoleScoreEl.value) ? parseInt(badMoleScoreEl.value) : 15;
+            currentLevel.config.badMole.color = getColorValue('badMoleColor');
+            currentLevel.config.badMole.emoji = (badMoleEmojiEl && badMoleEmojiEl.value) ? badMoleEmojiEl.value : '🐍';
+            
+            console.log('保存反派地鼠配置:', currentLevel.config.badMole);
+            console.log('badMoleNameEl.value:', badMoleNameEl?.value);
+            console.log('保存的name值:', currentLevel.config.badMole.name);
+            
+            // 保存反面对手图片
+            if (imageData['badMoleImage']) {
+                currentLevel.config.badMole.image = imageData['badMoleImage'];
+            }
+            
+            // 获取超级地鼠输入值
+            const superMoleNameEl = document.getElementById('superMoleName');
+            const superMoleDescEl = document.getElementById('superMoleDescription');
+            const superMoleScoreEl = document.getElementById('superMoleScore');
+            const superMoleEmojiEl = document.getElementById('superMoleEmoji');
+            
+            // 确保superMole对象存在
+            if (!currentLevel.config.superMole) {
+                currentLevel.config.superMole = {};
+            }
+            
+            // 更新superMole配置，保留原有属性（如image）
+            currentLevel.config.superMole.name = (superMoleNameEl && superMoleNameEl.value && superMoleNameEl.value.trim()) ? superMoleNameEl.value.trim() : '超级地鼠';
+            currentLevel.config.superMole.description = (superMoleDescEl && superMoleDescEl.value && superMoleDescEl.value.trim()) ? superMoleDescEl.value.trim() : '+30 × 难度 (3倍)';
+            currentLevel.config.superMole.score = (superMoleScoreEl && superMoleScoreEl.value) ? parseInt(superMoleScoreEl.value) : 30;
+            currentLevel.config.superMole.color = getColorValue('superMoleColor');
+            currentLevel.config.superMole.emoji = (superMoleEmojiEl && superMoleEmojiEl.value) ? superMoleEmojiEl.value : '⭐';
+            
+            console.log('保存超级地鼠配置:', currentLevel.config.superMole);
+            console.log('superMoleNameEl.value:', superMoleNameEl?.value);
+            console.log('保存的name值:', currentLevel.config.superMole.name);
+            
+            // 保存超级地鼠图片
+            if (imageData['superMoleImage']) {
+                currentLevel.config.superMole.image = imageData['superMoleImage'];
+            }
+            
+            // 验证配置是否正确保存
+            console.log('保存后的完整配置:', JSON.stringify(currentLevel.config, null, 2));
+            console.log('普通地鼠name:', currentLevel.config.mole?.name);
+            console.log('反派地鼠name:', currentLevel.config.badMole?.name);
+            console.log('超级地鼠name:', currentLevel.config.superMole?.name);
+            
+            // 确保levels数组中的对应关卡也被更新
+            const levelIndex = levels.findIndex(l => l.id == currentLevel.id);
+            if (levelIndex !== -1) {
+                // 更新levels数组中的配置
+                levels[levelIndex].config = JSON.parse(JSON.stringify(currentLevel.config));
+                console.log('已更新levels数组中的配置');
+            } else {
+                console.error('找不到对应的关卡！');
+            }
+            
+            saveLevels();
+            
+            // 验证保存后的配置
+            const savedLevels = JSON.parse(localStorage.getItem('gameLevels') || '[]');
+            const savedLevel = savedLevels.find(l => l.id == currentLevel.id);
+            if (savedLevel && savedLevel.config) {
+                console.log('验证保存后的配置 - 普通地鼠name:', savedLevel.config.mole?.name);
+                console.log('验证保存后的配置 - 反派地鼠name:', savedLevel.config.badMole?.name);
+                console.log('验证保存后的配置 - 超级地鼠name:', savedLevel.config.superMole?.name);
+                
+                // 确保currentLevel也使用最新保存的配置
+                if (savedLevel.config.mole?.name) {
+                    currentLevel.config.mole.name = savedLevel.config.mole.name;
+                }
+                if (savedLevel.config.badMole?.name) {
+                    currentLevel.config.badMole.name = savedLevel.config.badMole.name;
+                }
+                if (savedLevel.config.superMole?.name) {
+                    currentLevel.config.superMole.name = savedLevel.config.superMole.name;
+                }
+            } else {
+                console.error('保存后验证失败！');
+            }
+            
+            // 保存后不要重新加载配置，保持当前表单的值
+            // 这样可以避免配置被重置
+            showMessage('地鼠设置已保存！', 'success');
+        }
+
+        // 保存地洞配置
+        function saveHoleConfig() {
+            if (!currentLevel) {
+                showMessage('请先选择或创建关卡！', 'error');
+                return;
+            }
+            
+            if (!currentLevel.config) {
+                currentLevel.config = {};
+            }
+            if (!currentLevel.config.hole) {
+                currentLevel.config.hole = {};
+            }
+            
+            // 检查透明颜色
+            const getColorValue = (id) => {
+                const input = document.getElementById(id);
+                return input && input.dataset.transparent === 'true' ? 'transparent' : input.value;
+            };
+            
+            currentLevel.config.hole = {
+                outerColor: getColorValue('holeOuterColor'),
+                innerColor: getColorValue('holeInnerColor')
+            };
+            
+            // 保存地洞图片
+            if (imageData['holeImage']) {
+                currentLevel.config.hole.image = imageData['holeImage'];
+            }
+            
+            saveLevels();
+            showMessage('地洞设置已保存！', 'success');
+        }
+
+        // 保存背景配置
+        function saveBackgroundConfig() {
+            if (!currentLevel) {
+                showMessage('请先选择或创建关卡！', 'error');
+                return;
+            }
+            
+            if (!currentLevel.config) {
+                currentLevel.config = {};
+            }
+            if (!currentLevel.config.background) {
+                currentLevel.config.background = {};
+            }
+            
+            // 检查透明颜色
+            const getColorValue = (id) => {
+                const input = document.getElementById(id);
+                return input && input.dataset.transparent === 'true' ? 'transparent' : input.value;
+            };
+            
+            currentLevel.config.background = {
+                color1: getColorValue('bgColor1'),
+                color2: getColorValue('bgColor2')
+            };
+            
+            // 保存背景图片
+            if (imageData['backgroundImage']) {
+                currentLevel.config.background.image = imageData['backgroundImage'];
+            }
+            
+            saveLevels();
+            showMessage('背景设置已保存！', 'success');
+        }
+
+        // 保存游戏底版配置
+        function saveGameboardConfig() {
+            if (!currentLevel) {
+                showMessage('请先选择或创建关卡！', 'error');
+                return;
+            }
+            
+            if (!currentLevel.config) {
+                currentLevel.config = {};
+            }
+            if (!currentLevel.config.gameboard) {
+                currentLevel.config.gameboard = {};
+            }
+            
+            // 检查透明颜色
+            const getColorValue = (id) => {
+                const input = document.getElementById(id);
+                return input && input.dataset.transparent === 'true' ? 'transparent' : input.value;
+            };
+            
+            currentLevel.config.gameboard = {
+                color: getColorValue('gameboardColor')
+            };
+            
+            // 保存游戏底版图片
+            if (imageData['gameboardImage']) {
+                currentLevel.config.gameboard.image = imageData['gameboardImage'];
+            }
+            
+            saveLevels();
+            showMessage('游戏底版设置已保存！', 'success');
+        }
+
+        // 保存标题配置
+        function saveTitleConfig() {
+            if (!currentLevel) {
+                showMessage('请先选择或创建关卡！', 'error');
+                return;
+            }
+            
+            if (!currentLevel.config) {
+                currentLevel.config = {};
+            }
+            if (!currentLevel.config.title) {
+                currentLevel.config.title = {};
+            }
+            
+            // 检查透明颜色
+            const getColorValue = (id) => {
+                const input = document.getElementById(id);
+                return input && input.dataset.transparent === 'true' ? 'transparent' : input.value;
+            };
+            
+            currentLevel.config.title = {
+                text: document.getElementById('gameTitle').value,
+                color: getColorValue('titleColor')
+            };
+            
+            // 保存标题图片
+            if (imageData['titleImage']) {
+                currentLevel.config.title.image = imageData['titleImage'];
+            }
+            
+            saveLevels();
+            showMessage('标题设置已保存！', 'success');
+        }
+
+        // 导出配置
+        function exportConfig() {
+            const dataStr = JSON.stringify(levels, null, 2);
+            const dataBlob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(dataBlob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'game-config.json';
+            link.click();
+            URL.revokeObjectURL(url);
+            showMessage('配置已导出！', 'success');
+        }
+
+        // 导入配置
+        function importConfig() {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = 'application/json';
+            input.onchange = (e) => {
+                const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = (event) => {
+                        try {
+                            const imported = JSON.parse(event.target.result);
+                            levels = imported;
+                            saveLevels();
+                            loadLevels();
+                            showMessage('配置已导入！', 'success');
+                        } catch (error) {
+                            showMessage('导入失败：文件格式错误', 'error');
+                        }
+                    };
+                    reader.readAsText(file);
+                }
+            };
+            input.click();
+        }
+
+        // 重置配置（一键清空所有）
+        function resetConfig() {
+            if (confirm('确定要重置为默认配置吗？这将清空所有设置！')) {
+                if (currentLevel) {
+                    currentLevel.config = getDefaultConfig();
+                    saveLevels();
+                    loadConfig(currentLevel.config);
+                    showMessage('已重置为默认配置！', 'success');
+                }
+            }
+        }
+
+        // 重置人物配置
+        function resetCharacterConfig() {
+            if (!currentLevel) {
+                showMessage('请先选择或创建关卡！', 'error');
+                return;
+            }
+            if (confirm('确定要重置人物设置吗？')) {
+                if (!currentLevel.config) {
+                    currentLevel.config = {};
+                }
+                delete currentLevel.config.character;
+                delete imageData['characterImage'];
+                saveLevels();
+                loadConfig(currentLevel.config || {});
+                // 重置表单
+                document.getElementById('skinColor').value = '#ffdbac';
+                document.getElementById('shirtColor').value = '#4a90e2';
+                document.getElementById('pantsColor').value = '#2c3e50';
+                document.getElementById('patternColor').value = '#ffffff';
+                document.getElementById('characterPreview').innerHTML = '<p>预览区域</p>';
+                initColorPreviews();
+                showMessage('人物设置已重置！', 'success');
+            }
+        }
+
+        // 重置锤子配置
+        function resetHammerConfig() {
+            if (!currentLevel) {
+                showMessage('请先选择或创建关卡！', 'error');
+                return;
+            }
+            if (confirm('确定要重置锤子设置吗？')) {
+                if (!currentLevel.config) {
+                    currentLevel.config = {};
+                }
+                delete currentLevel.config.hammer;
+                delete imageData['hammerImage'];
+                delete imageData['hammerSoundFile'];
+                saveLevels();
+                loadConfig(currentLevel.config || {});
+                // 重置表单
+                document.getElementById('hammerHandleColor').value = '#8b4513';
+                document.getElementById('hammerHeadColor').value = '#654321';
+                document.getElementById('hammerPreview').innerHTML = '<p>预览区域</p>';
+                document.getElementById('hammerSoundUrl').value = '';
+                document.getElementById('hammerSoundPlayer').src = '';
+                document.getElementById('hammerSoundPlayer').style.display = 'none';
+                initColorPreviews();
+                showMessage('锤子设置已重置！', 'success');
+            }
+        }
+
+        // 重置地鼠配置
+        function resetMoleConfig() {
+            if (!currentLevel) {
+                showMessage('请先选择或创建关卡！', 'error');
+                return;
+            }
+            if (confirm('确定要重置地鼠设置吗？')) {
+                if (!currentLevel.config) {
+                    currentLevel.config = {};
+                }
+                delete currentLevel.config.mole;
+                delete currentLevel.config.badMole;
+                delete currentLevel.config.superMole;
+                delete imageData['moleImage'];
+                delete imageData['badMoleImage'];
+                delete imageData['superMoleImage'];
+                saveLevels();
+                loadConfig(currentLevel.config || {});
+                // 重置表单
+                document.getElementById('moleColor').value = '#8b4513';
+                document.getElementById('moleEmoji').value = '🐹';
+                document.getElementById('badMoleColor').value = '#8b0000';
+                document.getElementById('badMoleEmoji').value = '🐍';
+                document.getElementById('superMoleColor').value = '#ffd700';
+                document.getElementById('superMoleEmoji').value = '⭐';
+                document.getElementById('molePreview').innerHTML = '<p>预览区域</p>';
+                document.getElementById('badMolePreview').innerHTML = '<p>预览区域</p>';
+                document.getElementById('superMolePreview').innerHTML = '<p>预览区域</p>';
+                initColorPreviews();
+                showMessage('地鼠设置已重置！', 'success');
+            }
+        }
+
+        // 重置地洞配置
+        function resetHoleConfig() {
+            if (!currentLevel) {
+                showMessage('请先选择或创建关卡！', 'error');
+                return;
+            }
+            if (confirm('确定要重置地洞设置吗？')) {
+                if (!currentLevel.config) {
+                    currentLevel.config = {};
+                }
+                delete currentLevel.config.hole;
+                delete imageData['holeImage'];
+                saveLevels();
+                loadConfig(currentLevel.config || {});
+                // 重置表单
+                document.getElementById('holeOuterColor').value = '#8b4513';
+                document.getElementById('holeInnerColor').value = '#654321';
+                document.getElementById('holePreview').innerHTML = '<p>预览区域</p>';
+                initColorPreviews();
+                showMessage('地洞设置已重置！', 'success');
+            }
+        }
+
+        // 重置背景配置
+        function resetBackgroundConfig() {
+            if (!currentLevel) {
+                showMessage('请先选择或创建关卡！', 'error');
+                return;
+            }
+            if (confirm('确定要重置背景设置吗？')) {
+                if (!currentLevel.config) {
+                    currentLevel.config = {};
+                }
+                delete currentLevel.config.background;
+                delete imageData['backgroundImage'];
+                saveLevels();
+                loadConfig(currentLevel.config || {});
+                // 重置表单
+                document.getElementById('bgColor1').value = '#667eea';
+                document.getElementById('bgColor2').value = '#764ba2';
+                document.getElementById('backgroundPreview').innerHTML = '<p>预览区域</p>';
+                initColorPreviews();
+                showMessage('背景设置已重置！', 'success');
+            }
+        }
+
+        // 重置游戏底版配置
+        function resetGameboardConfig() {
+            if (!currentLevel) {
+                showMessage('请先选择或创建关卡！', 'error');
+                return;
+            }
+            if (confirm('确定要重置游戏底版设置吗？')) {
+                if (!currentLevel.config) {
+                    currentLevel.config = {};
+                }
+                delete currentLevel.config.gameboard;
+                delete imageData['gameboardImage'];
+                saveLevels();
+                loadConfig(currentLevel.config || {});
+                // 重置表单
+                document.getElementById('gameboardColor').value = '#ffffff';
+                document.getElementById('gameboardPreview').innerHTML = '<p>预览区域</p>';
+                initColorPreviews();
+                showMessage('游戏底版设置已重置！', 'success');
+            }
+        }
+
+        // 重置标题配置
+        function resetTitleConfig() {
+            if (!currentLevel) {
+                showMessage('请先选择或创建关卡！', 'error');
+                return;
+            }
+            if (confirm('确定要重置标题设置吗？')) {
+                if (!currentLevel.config) {
+                    currentLevel.config = {};
+                }
+                delete currentLevel.config.title;
+                delete imageData['titleImage'];
+                saveLevels();
+                loadConfig(currentLevel.config || {});
+                // 重置表单
+                document.getElementById('gameTitle').value = '🎯 打地鼠';
+                document.getElementById('titleColor').value = '#333333';
+                document.getElementById('titlePreview').innerHTML = '<p>预览区域</p>';
+                initColorPreviews();
+                showMessage('标题设置已重置！', 'success');
+            }
+        }
+
+        // 重置背景音乐配置
+        function resetBGMConfig() {
+            if (!currentLevel) {
+                showMessage('请先选择或创建关卡！', 'error');
+                return;
+            }
+            if (confirm('确定要重置背景音乐设置吗？')) {
+                if (!currentLevel.config) {
+                    currentLevel.config = {};
+                }
+                delete currentLevel.config.bgm;
+                delete imageData['bgmFile'];
+                saveLevels();
+                loadConfig(currentLevel.config || {});
+                // 重置表单
+                const bgmUrlEl = document.getElementById('bgmUrl');
+                const bgmPlayerEl = document.getElementById('bgmPlayer');
+                if (bgmUrlEl) bgmUrlEl.value = '';
+                if (bgmPlayerEl) {
+                    bgmPlayerEl.src = '';
+                    bgmPlayerEl.style.display = 'none';
+                }
+                showMessage('背景音乐设置已重置！', 'success');
+            }
+        }
+
+        // 保存背景音乐配置
+        function saveBGMConfig() {
+            try {
+                console.log('=== saveBGMConfig 函数被调用 ===');
+                
+                if (!currentLevel) {
+                    console.error('✗ currentLevel 不存在');
+                    showMessage('请先选择或创建关卡！', 'error');
+                    return;
+                }
+                
+                console.log('=== 开始保存BGM配置 ===');
+            console.log('当前关卡:', currentLevel.name, 'ID:', currentLevel.id);
+            console.log('当前关卡在levels数组中的索引:', levels.findIndex(l => l.id === currentLevel.id));
+            
+            if (!currentLevel.config) {
+                currentLevel.config = {};
+            }
+            if (!currentLevel.config.bgm) {
+                currentLevel.config.bgm = {};
+            }
+            
+            const bgmUrlEl = document.getElementById('bgmUrl');
+            const bgmUrl = bgmUrlEl ? bgmUrlEl.value.trim() : '';
+            
+            console.log('保存BGM配置:');
+            console.log('- imageData[bgmFile] 存在:', !!imageData['bgmFile']);
+            console.log('- imageData[bgmFile] 长度:', imageData['bgmFile'] ? imageData['bgmFile'].length : 0);
+            console.log('- 当前配置中的文件存在:', !!currentLevel.config.bgm.file);
+            console.log('- 当前配置中的文件长度:', currentLevel.config.bgm.file ? currentLevel.config.bgm.file.length : 0);
+            console.log('- bgmUrl:', bgmUrl);
+            
+            // 优先保存文件（如果上传了新文件或已有文件）
+            if (imageData['bgmFile']) {
+                // 有新上传的文件，保存它
+                currentLevel.config.bgm.file = imageData['bgmFile'];
+                console.log('✓ 保存新上传的文件，长度:', imageData['bgmFile'].length);
+                // 如果有文件，清除URL（文件优先）
+                if (bgmUrl) {
+                    currentLevel.config.bgm.url = '';
+                } else {
+                    delete currentLevel.config.bgm.url;
+                }
+            } else if (currentLevel.config.bgm.file) {
+                // 如果没有新上传的文件，但已有保存的文件，保留它
+                console.log('✓ 保留已保存的文件，长度:', currentLevel.config.bgm.file.length);
+                // 不删除已保存的文件，确保它被保留
+                // 如果输入了URL，清除URL（文件优先）
+                if (bgmUrl) {
+                    currentLevel.config.bgm.url = '';
+                } else {
+                    delete currentLevel.config.bgm.url;
+                }
+            } else if (bgmUrl) {
+                // 如果没有文件，保存URL
+                currentLevel.config.bgm.url = bgmUrl;
+                console.log('✓ 保存URL:', bgmUrl);
+                // 清除文件（如果之前有）
+                delete currentLevel.config.bgm.file;
+            } else {
+                // 如果都没有，清除BGM配置
+                console.log('⚠ 没有BGM配置，清除');
+                delete currentLevel.config.bgm;
+            }
+            
+            // 确保currentLevel在levels数组中被更新
+            const levelIndex = levels.findIndex(l => l.id === currentLevel.id);
+            if (levelIndex >= 0) {
+                // 更新levels数组中的关卡的config属性
+                if (!levels[levelIndex].config) {
+                    levels[levelIndex].config = {};
+                }
+                // 确保bgm配置被正确保存
+                if (!levels[levelIndex].config.bgm) {
+                    levels[levelIndex].config.bgm = {};
+                }
+                // 直接更新bgm配置
+                if (currentLevel.config.bgm) {
+                    levels[levelIndex].config.bgm = {
+                        file: currentLevel.config.bgm.file || null,
+                        url: currentLevel.config.bgm.url || null
+                    };
+                    // 如果bgm对象为空，删除它
+                    if (!levels[levelIndex].config.bgm.file && !levels[levelIndex].config.bgm.url) {
+                        delete levels[levelIndex].config.bgm;
+                    }
+                } else {
+                    delete levels[levelIndex].config.bgm;
+                }
+                console.log('✓ 已更新levels数组中的关卡BGM配置，索引:', levelIndex);
+            } else {
+                console.error('✗ 找不到关卡在levels数组中的位置！');
+            }
+            
+            console.log('保存后的配置:', JSON.stringify(currentLevel.config.bgm, null, 2).substring(0, 200));
+            console.log('保存后的currentLevel.config.bgm:', currentLevel.config.bgm);
+            console.log('保存后的levels[' + levelIndex + '].config.bgm:', levelIndex >= 0 ? levels[levelIndex].config.bgm : 'N/A');
+            
+            // 尝试保存，如果失败则提示用户
+            try {
+                saveLevels();
+                console.log('✓ 保存成功');
+            } catch (error) {
+                if (error.name === 'QuotaExceededError' || error.message.includes('quota')) {
+                    console.error('✗ 存储空间不足！');
+                    showMessage('保存失败：文件太大，超过了浏览器存储限制！建议使用URL方式或使用较小的音频文件（小于2MB）', 'error');
+                    
+                    // 如果是因为文件太大，建议用户使用URL
+                    if (currentLevel.config.bgm && currentLevel.config.bgm.file) {
+                        const fileSize = currentLevel.config.bgm.file.length;
+                        if (fileSize > 2 * 1024 * 1024) { // 大于2MB
+                            if (confirm('文件太大导致保存失败！\n\n建议：\n1. 使用音频URL（推荐）\n2. 或压缩音频文件到2MB以下\n\n是否要清除已上传的文件，改用URL方式？')) {
+                                delete currentLevel.config.bgm.file;
+                                delete imageData['bgmFile'];
+                                document.getElementById('bgmUrl').focus();
+                            }
+                        }
+                    }
+                    return;
+                } else {
+                    throw error; // 重新抛出其他错误
+                }
+            }
+            
+            // 验证保存是否成功
+            const savedLevels = JSON.parse(localStorage.getItem('gameLevels') || '[]');
+            const savedLevel = savedLevels.find(l => l.id === currentLevel.id);
+            if (savedLevel && savedLevel.config && savedLevel.config.bgm) {
+                console.log('✓ 验证：localStorage中的BGM配置已保存');
+                console.log('- 文件存在:', !!savedLevel.config.bgm.file);
+                console.log('- URL存在:', !!savedLevel.config.bgm.url);
+            } else {
+                console.error('✗ 验证失败：localStorage中的BGM配置未找到！');
+            }
+            
+            // 更新状态显示
+            const bgmStatus = document.getElementById('bgmStatus');
+            const bgmStatusText = document.getElementById('bgmStatusText');
+            if (bgmStatus && bgmStatusText) {
+                if (currentLevel.config.bgm && currentLevel.config.bgm.file) {
+                    bgmStatus.style.display = 'block';
+                    bgmStatusText.textContent = '已保存文件（' + Math.round(currentLevel.config.bgm.file.length / 1024) + ' KB）';
+                    bgmStatusText.style.color = '#28a745';
+                } else if (currentLevel.config.bgm && currentLevel.config.bgm.url) {
+                    bgmStatus.style.display = 'block';
+                    bgmStatusText.textContent = '已保存URL: ' + currentLevel.config.bgm.url;
+                    bgmStatusText.style.color = '#667eea';
+                } else {
+                    bgmStatus.style.display = 'block';
+                    bgmStatusText.textContent = '未设置';
+                    bgmStatusText.style.color = '#6c757d';
+                }
+            }
+            
+                showMessage('背景音乐设置已保存！', 'success');
+            } catch (error) {
+                console.error('保存BGM配置时出错:', error);
+                showMessage('保存失败: ' + error.message, 'error');
+            }
+        }
+
+        // 保存关卡设置（包含奖励）
+        function saveLevelSettings() {
+            if (!currentLevel) {
+                showMessage('请先选择关卡！', 'error');
+                return;
+            }
+            
+            // 找到levels数组中的关卡索引
+            const levelIndex = levels.findIndex(l => l.id === currentLevel.id);
+            if (levelIndex === -1) {
+                showMessage('关卡未找到！', 'error');
+                return;
+            }
+            
+            // 获取输入值
+            const levelName = document.getElementById('levelName').value.trim();
+            const subLevelCount = parseInt(document.getElementById('subLevelCount').value) || 1;
+            const timeLimit = parseInt(document.getElementById('levelTimeLimit').value) || 40;
+            
+            // 获取关卡图片（如果有新上传的）
+            const levelImagePreviewImg = document.getElementById('levelImagePreviewImg');
+            let levelImage = currentLevel.image || null;
+            if (levelImagePreviewImg && levelImagePreviewImg.src && levelImagePreviewImg.src.startsWith('data:')) {
+                levelImage = levelImagePreviewImg.src;
+            }
+            
+            // 直接更新levels数组中的关卡对象
+            levels[levelIndex].name = levelName;
+            levels[levelIndex].subLevelCount = subLevelCount;
+            levels[levelIndex].timeLimit = timeLimit;
+            if (levelImage) {
+                levels[levelIndex].image = levelImage;
+            }
+            
+            // 同时更新currentLevel引用（保持同步）
+            currentLevel.name = levelName;
+            currentLevel.subLevelCount = subLevelCount;
+            currentLevel.timeLimit = timeLimit;
+            if (levelImage) {
+                currentLevel.image = levelImage;
+            }
+            
+            console.log('保存关卡设置:', {
+                levelId: currentLevel.id,
+                levelName: levelName,
+                subLevelCount: subLevelCount,
+                timeLimit: timeLimit
+            });
+            
+            // 难度会根据游戏时间自动梯度提升，不需要手动设置
+            
+            saveLevels();
+            loadLevels();
+            showMessage('关卡设置已保存！', 'success');
+        }
+        
+        // 删除当前关卡
+        function deleteCurrentLevel() {
+            if (!currentLevel) {
+                showMessage('请先选择关卡！', 'error');
+                return;
+            }
+            
+            if (confirm(`确定要删除关卡"${currentLevel.name}"吗？此操作不可恢复！`)) {
+                const index = levels.findIndex(l => l.id === currentLevel.id);
+                if (index > -1) {
+                    levels.splice(index, 1);
+                    saveLevels();
+                    currentLevel = null;
+                    document.getElementById('currentLevelSettings').style.display = 'none';
+                    loadLevels();
+                    showMessage('关卡已删除！', 'success');
+                }
+            }
+        }
+
+        // 设置透明颜色
+        function setTransparent(colorId) {
+            const input = document.getElementById(colorId);
+            if (input) {
+                // 使用rgba透明色，但color input不支持，所以使用transparent
+                input.value = '#000000'; // 设置为黑色作为占位
+                input.dataset.transparent = 'true';
+                
+                // 更新预览
+                const previewId = colorId + 'Preview';
+                const preview = document.getElementById(previewId);
+                if (preview) {
+                    preview.style.backgroundColor = 'transparent';
+                    preview.style.border = '2px dashed #999';
+                }
+                
+                showMessage('已设置为透明，保存后生效', 'success');
+            }
+        }
+
+        // 修改颜色预览初始化，支持透明
+        function initColorPreviews() {
+            const colorInputs = document.querySelectorAll('input[type="color"]');
+            colorInputs.forEach(input => {
+                input.addEventListener('input', (e) => {
+                    // 如果之前是透明，清除透明标记
+                    if (input.dataset.transparent === 'true') {
+                        input.dataset.transparent = 'false';
+                        const previewId = input.id + 'Preview';
+                        const preview = document.getElementById(previewId);
+                        if (preview) {
+                            preview.style.border = '2px solid #ddd';
+                        }
+                    }
+                    
+                    const previewId = input.id + 'Preview';
+                    const preview = document.getElementById(previewId);
+                    if (preview) {
+                        preview.style.backgroundColor = e.target.value;
+                    }
+                });
+                // 初始化预览
+                const previewId = input.id + 'Preview';
+                const preview = document.getElementById(previewId);
+                if (preview) {
+                    if (input.dataset.transparent === 'true') {
+                        preview.style.backgroundColor = 'transparent';
+                        preview.style.border = '2px dashed #999';
+                    } else {
+                        preview.style.backgroundColor = input.value;
+                    }
+                }
+            });
+        }
+
+        // 显示消息
+        function showMessage(text, type) {
+            const message = document.getElementById('message');
+            message.textContent = text;
+            message.className = `message ${type} show`;
+            setTimeout(() => {
+                message.classList.remove('show');
+            }, 3000);
+        }
+
+        // 奖励管理相关函数
+        let editingRewardIndex = -1; // 当前编辑的奖励索引，-1表示添加新奖励
+
+        // 加载奖励列表
+        function loadRewardsList() {
+            const rewardsList = document.getElementById('rewardsList');
+            if (!rewardsList) {
+                console.warn('找不到rewardsList元素');
+                return;
+            }
+            
+            if (!currentLevel) {
+                rewardsList.innerHTML = '<p style="color: #666;">请先选择关卡</p>';
+                return;
+            }
+            
+            if (!currentLevel.config) {
+                currentLevel.config = {};
+            }
+            
+            // 兼容旧数据：如果存在单个reward，转换为rewards数组
+            if (currentLevel.config.reward && !Array.isArray(currentLevel.config.reward)) {
+                currentLevel.config.rewards = [currentLevel.config.reward];
+                delete currentLevel.config.reward;
+                saveLevels();
+            }
+            
+            const rewards = currentLevel.config.rewards || [];
+            
+            if (rewards.length === 0) {
+                rewardsList.innerHTML = '<p style="color: #666; padding: 20px; text-align: center; background: #f8f9fa; border-radius: 10px;">暂无奖励，请在下方添加</p>';
+                return;
+            }
+            
+            rewardsList.innerHTML = '';
+            rewards.forEach((reward, index) => {
+                const rewardCard = document.createElement('div');
+                rewardCard.style.cssText = 'background: white; border: 2px solid #e0e0e0; border-radius: 10px; padding: 15px; margin-bottom: 15px;';
+                
+                let previewContent = '';
+                if (reward.type === 'sound') {
+                    previewContent = '<div style="padding: 20px; text-align: center; font-size: 2em; background: #f8f9fa; border-radius: 5px;">🔊</div>';
+                } else if (reward.file) {
+                    previewContent = `<img src="${reward.file}" alt="${reward.name}" style="width: 100%; max-height: 150px; object-fit: contain; border-radius: 5px; background: #f8f9fa; padding: 10px;">`;
+                } else {
+                    previewContent = '<div style="padding: 20px; text-align: center; background: #f8f9fa; border-radius: 5px;">无预览</div>';
+                }
+                
+                rewardCard.innerHTML = `
+                    <div style="display: grid; grid-template-columns: 150px 1fr; gap: 15px; margin-bottom: 10px;">
+                        <div>${previewContent}</div>
+                        <div>
+                            <h4 style="margin: 0 0 10px 0; color: #667eea;">${reward.name || '未命名奖励'}</h4>
+                            <p style="margin: 5px 0; color: #666;"><strong>类型：</strong>${reward.type === 'outfit' ? '衣服/套装' : reward.type === 'accessory' ? '饰品' : '音效'}</p>
+                            <p style="margin: 5px 0; color: #666;"><strong>所需积分：</strong>${reward.score || 0}</p>
+                            ${reward.position ? `<p style="margin: 5px 0; color: #666;"><strong>位置：</strong>${reward.position}</p>` : ''}
+                        </div>
+                    </div>
+                    <div style="display: flex; gap: 10px;">
+                        <button class="btn" onclick="editReward(${index})" style="padding: 5px 15px; background: #667eea; color: white; border: none; border-radius: 5px; cursor: pointer;">编辑</button>
+                        <button class="btn" onclick="deleteReward(${index})" style="padding: 5px 15px; background: #dc3545; color: white; border: none; border-radius: 5px; cursor: pointer;">删除</button>
+                    </div>
+                `;
+                rewardsList.appendChild(rewardCard);
+            });
+        }
+
+        // 添加奖励
+        function addReward() {
+            if (!currentLevel) {
+                showMessage('请先选择或创建关卡！', 'error');
+                return;
+            }
+            
+            const name = document.getElementById('newRewardName').value.trim();
+            if (!name) {
+                showMessage('请输入奖励名称！', 'error');
+                return;
+            }
+            
+            if (!currentLevel.config) {
+                currentLevel.config = {};
+            }
+            if (!currentLevel.config.rewards) {
+                currentLevel.config.rewards = [];
+            }
+            
+            const reward = {
+                type: document.getElementById('newRewardType').value,
+                name: name,
+                score: parseInt(document.getElementById('newRewardScore').value) || 0,
+                position: document.getElementById('newRewardPosition').value
+            };
+            
+            // 保存奖励文件
+            if (imageData['newRewardFile']) {
+                reward.file = imageData['newRewardFile'];
+            }
+            
+            if (editingRewardIndex >= 0) {
+                // 编辑模式：更新现有奖励
+                currentLevel.config.rewards[editingRewardIndex] = reward;
+                editingRewardIndex = -1;
+            } else {
+                // 添加模式：添加新奖励
+                currentLevel.config.rewards.push(reward);
+            }
+            
+            saveLevels();
+            loadRewardsList();
+            
+            // 清空表单
+            document.getElementById('newRewardName').value = '';
+            document.getElementById('newRewardScore').value = '0';
+            document.getElementById('newRewardType').value = 'outfit';
+            document.getElementById('newRewardPosition').value = 'body';
+            document.getElementById('newRewardPreview').innerHTML = '<p>预览区域</p>';
+            delete imageData['newRewardFile'];
+            
+            showMessage(editingRewardIndex >= 0 ? '奖励已更新！' : '奖励已添加！', 'success');
+        }
+
+        // 编辑奖励
+        function editReward(index) {
+            if (!currentLevel || !currentLevel.config || !currentLevel.config.rewards) {
+                return;
+            }
+            
+            const reward = currentLevel.config.rewards[index];
+            if (!reward) return;
+            
+            editingRewardIndex = index;
+            
+            // 填充表单
+            document.getElementById('newRewardType').value = reward.type || 'outfit';
+            document.getElementById('newRewardName').value = reward.name || '';
+            document.getElementById('newRewardScore').value = reward.score || 0;
+            document.getElementById('newRewardPosition').value = reward.position || 'body';
+            
+            // 加载预览
+            if (reward.file) {
+                imageData['newRewardFile'] = reward.file;
+                const preview = document.getElementById('newRewardPreview');
+                if (preview) {
+                    if (reward.type === 'sound') {
+                        preview.innerHTML = `<audio controls src="${reward.file}" style="width: 100%;"></audio>`;
+                    } else {
+                        preview.innerHTML = `<img src="${reward.file}" class="preview-image" alt="Preview">`;
+                    }
+                }
+            } else {
+                document.getElementById('newRewardPreview').innerHTML = '<p>预览区域</p>';
+                delete imageData['newRewardFile'];
+            }
+            
+            // 滚动到表单
+            document.getElementById('rewards').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        // 删除奖励
+        function deleteReward(index) {
+            if (!currentLevel || !currentLevel.config || !currentLevel.config.rewards) {
+                return;
+            }
+            
+            const reward = currentLevel.config.rewards[index];
+            if (!reward) return;
+            
+            if (confirm(`确定要删除奖励"${reward.name}"吗？`)) {
+                currentLevel.config.rewards.splice(index, 1);
+                saveLevels();
+                loadRewardsList();
+                showMessage('奖励已删除！', 'success');
+            }
+        }
+
+        // 保存奖励配置
+        function saveRewardsConfig() {
+            // 奖励已经在添加/编辑时自动保存，这里只需要提示
+            showMessage('奖励设置已保存！', 'success');
+        }
+
+        // 重置奖励配置
+        function resetRewardsConfig() {
+            if (!currentLevel) {
+                showMessage('请先选择或创建关卡！', 'error');
+                return;
+            }
+            if (confirm('确定要重置所有奖励吗？这将删除所有奖励！')) {
+                if (!currentLevel.config) {
+                    currentLevel.config = {};
+                }
+                currentLevel.config.rewards = [];
+                saveLevels();
+                loadRewardsList();
+                showMessage('奖励设置已重置！', 'success');
+            }
+        }
+
+        // ========== 成就管理 ==========
+        let editingAchievementId = null;
+
+        // 加载成就列表
+        function loadAchievements() {
+            const achievements = JSON.parse(localStorage.getItem('gameAchievements') || '[]');
+            const levelAchievements = achievements.filter(a => a.type === 'level');
+            const globalAchievements = achievements.filter(a => a.type === 'global');
+            
+            // 显示关卡成就
+            const levelList = document.getElementById('levelAchievementsList');
+            if (levelList) {
+                levelList.innerHTML = '';
+                if (levelAchievements.length === 0) {
+                    levelList.innerHTML = '<p style="color: #999; grid-column: 1/-1;">暂无关卡成就</p>';
+                } else {
+                    levelAchievements.forEach(achievement => {
+                        const card = createAchievementCard(achievement);
+                        levelList.appendChild(card);
+                    });
+                }
+            }
+            
+            // 显示总成就
+            const globalList = document.getElementById('globalAchievementsList');
+            if (globalList) {
+                globalList.innerHTML = '';
+                if (globalAchievements.length === 0) {
+                    globalList.innerHTML = '<p style="color: #999; grid-column: 1/-1;">暂无总成就</p>';
+                } else {
+                    globalAchievements.forEach(achievement => {
+                        const card = createAchievementCard(achievement);
+                        globalList.appendChild(card);
+                    });
+                }
+            }
+        }
+
+        // 创建成就卡片
+        function createAchievementCard(achievement) {
+            const card = document.createElement('div');
+            card.style.cssText = 'padding: 15px; background: white; border-radius: 10px; border: 2px solid #ddd;';
+            
+            const levels = JSON.parse(localStorage.getItem('gameLevels') || '[]');
+            const levelName = achievement.levelId ? levels.find(l => l.id == achievement.levelId)?.name || '未知关卡' : '';
+            
+            card.innerHTML = `
+                <div style="display: flex; align-items: center; margin-bottom: 10px;">
+                    <span style="font-size: 2em; margin-right: 10px;">${achievement.icon || '🏆'}</span>
+                    <div style="flex: 1;">
+                        <h4 style="margin: 0; color: #333;">${achievement.name}</h4>
+                        ${achievement.type === 'level' ? `<small style="color: #666;">关卡: ${levelName}</small>` : '<small style="color: #666;">总成就</small>'}
+                    </div>
+                </div>
+                <p style="color: #666; font-size: 0.9em; margin: 10px 0;">${achievement.description || ''}</p>
+                <p style="color: #999; font-size: 0.8em; margin: 5px 0;">条件: ${getConditionText(achievement)}</p>
+                <div style="display: flex; gap: 5px; margin-top: 10px;">
+                    <button class="btn" onclick="editAchievement('${achievement.id}')" style="padding: 5px 10px; font-size: 0.9em; background: #667eea; color: white; border: none; border-radius: 5px; cursor: pointer;">编辑</button>
+                    <button class="btn" onclick="deleteAchievement('${achievement.id}')" style="padding: 5px 10px; font-size: 0.9em; background: #dc3545; color: white; border: none; border-radius: 5px; cursor: pointer;">删除</button>
+                </div>
+            `;
+            return card;
+        }
+
+        // 获取条件文本
+        function getConditionText(achievement) {
+            switch (achievement.condition) {
+                case 'score':
+                    return `单局得分达到 ${achievement.value}`;
+                case 'levelScore':
+                    return `关卡累计积分达到 ${achievement.value}`;
+                case 'totalScore':
+                    return `总积分达到 ${achievement.value}`;
+                case 'newRecord':
+                    return '创造新纪录';
+                case 'difficulty':
+                    return `难度达到 ${achievement.value}`;
+                case 'completedLevels':
+                    return `完成 ${achievement.value} 个关卡`;
+                case 'collectedItems':
+                    return `收集 ${achievement.value} 个物品`;
+                case 'molesHit':
+                    return `打中 ${achievement.value} 个地鼠`;
+                case 'superMolesHit':
+                    return `打中 ${achievement.value} 个超级地鼠`;
+                case 'badMolesHit':
+                    return `打中 ${achievement.value} 个反派`;
+                case 'friendsCount':
+                    return `拥有 ${achievement.value} 个好友`;
+                case 'wins':
+                    return `赢得 ${achievement.value} 次比赛`;
+                default:
+                    return '未知条件';
+            }
+        }
+
+        // 显示成就表单
+        function showAchievementForm(type) {
+            editingAchievementId = null;
+            const form = document.getElementById('achievementForm');
+            if (form) {
+                form.style.display = 'block';
+            }
+            const formTitle = document.getElementById('achievementFormTitle');
+            if (formTitle) {
+                formTitle.textContent = '添加成就';
+            }
+            const achievementType = document.getElementById('achievementType');
+            if (achievementType) {
+                achievementType.value = type;
+                toggleAchievementLevelSelect();
+            }
+            clearAchievementForm();
+            
+            // 如果是关卡成就，填充关卡选项
+            if (type === 'level') {
+                const levels = JSON.parse(localStorage.getItem('gameLevels') || '[]');
+                const levelSelect = document.getElementById('achievementLevelId');
+                if (levelSelect) {
+                    levelSelect.innerHTML = '<option value="">请选择关卡</option>';
+                    levels.forEach(level => {
+                        const option = document.createElement('option');
+                        option.value = level.id;
+                        option.textContent = level.name;
+                        levelSelect.appendChild(option);
+                    });
+                }
+            }
+            
+            // 滚动到表单
+            if (form) {
+                form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
+
+        // 切换关卡选择显示
+        function toggleAchievementLevelSelect() {
+            const type = document.getElementById('achievementType');
+            const levelGroup = document.getElementById('achievementLevelGroup');
+            if (type && levelGroup) {
+                levelGroup.style.display = type.value === 'level' ? 'block' : 'none';
+            }
+        }
+
+        // 清空成就表单
+        function clearAchievementForm() {
+            const name = document.getElementById('achievementName');
+            const icon = document.getElementById('achievementIcon');
+            const description = document.getElementById('achievementDescription');
+            const condition = document.getElementById('achievementCondition');
+            const value = document.getElementById('achievementValue');
+            const levelId = document.getElementById('achievementLevelId');
+            
+            if (name) name.value = '';
+            if (icon) icon.value = '';
+            if (description) description.value = '';
+            if (condition) condition.value = 'score';
+            if (value) value.value = '';
+            if (levelId) levelId.value = '';
+            
+            toggleAchievementValueGroup();
+        }
+
+        // 切换条件数值显示
+        function toggleAchievementValueGroup() {
+            const condition = document.getElementById('achievementCondition');
+            const valueGroup = document.getElementById('achievementValueGroup');
+            if (condition && valueGroup) {
+                const needsValue = condition.value !== 'newRecord';
+                valueGroup.style.display = needsValue ? 'block' : 'none';
+            }
+        }
+
+        // 保存成就
+        function saveAchievement() {
+            const type = document.getElementById('achievementType')?.value;
+            const name = document.getElementById('achievementName')?.value.trim();
+            const icon = document.getElementById('achievementIcon')?.value.trim();
+            const description = document.getElementById('achievementDescription')?.value.trim();
+            const condition = document.getElementById('achievementCondition')?.value;
+            const value = parseInt(document.getElementById('achievementValue')?.value) || 0;
+            const levelId = type === 'level' ? document.getElementById('achievementLevelId')?.value : null;
+            
+            if (!name) {
+                showMessage('请输入成就名称！', 'error');
+                return;
+            }
+            
+            if (type === 'level' && !levelId) {
+                showMessage('请选择所属关卡！', 'error');
+                return;
+            }
+            
+            if (condition !== 'newRecord' && !value) {
+                showMessage('请输入条件数值！', 'error');
+                return;
+            }
+            
+            const achievements = JSON.parse(localStorage.getItem('gameAchievements') || '[]');
+            
+            if (editingAchievementId) {
+                // 编辑模式
+                const index = achievements.findIndex(a => a.id === editingAchievementId);
+                if (index > -1) {
+                    achievements[index] = {
+                        ...achievements[index],
+                        type, name, icon, description, condition, value, levelId
+                    };
+                    showMessage('成就已更新！', 'success');
+                }
+            } else {
+                // 添加模式
+                const newAchievement = {
+                    id: Date.now().toString(),
+                    type,
+                    name,
+                    icon: icon || '🏆',
+                    description,
+                    condition,
+                    value: condition === 'newRecord' ? null : value,
+                    levelId: type === 'level' ? levelId : null
+                };
+                achievements.push(newAchievement);
+                showMessage('成就已添加！', 'success');
+            }
+            
+            localStorage.setItem('gameAchievements', JSON.stringify(achievements));
+            loadAchievements();
+            cancelAchievementForm();
+        }
+
+        // 编辑成就
+        function editAchievement(id) {
+            const achievements = JSON.parse(localStorage.getItem('gameAchievements') || '[]');
+            const achievement = achievements.find(a => a.id === id);
+            if (!achievement) return;
+            
+            editingAchievementId = id;
+            const form = document.getElementById('achievementForm');
+            if (form) {
+                form.style.display = 'block';
+            }
+            const formTitle = document.getElementById('achievementFormTitle');
+            if (formTitle) {
+                formTitle.textContent = '编辑成就';
+            }
+            const achievementType = document.getElementById('achievementType');
+            if (achievementType) {
+                achievementType.value = achievement.type;
+                toggleAchievementLevelSelect();
+            }
+            
+            if (achievement.type === 'level') {
+                const levels = JSON.parse(localStorage.getItem('gameLevels') || '[]');
+                const levelSelect = document.getElementById('achievementLevelId');
+                if (levelSelect) {
+                    levelSelect.innerHTML = '<option value="">请选择关卡</option>';
+                    levels.forEach(level => {
+                        const option = document.createElement('option');
+                        option.value = level.id;
+                        option.textContent = level.name;
+                        option.selected = level.id == achievement.levelId;
+                        levelSelect.appendChild(option);
+                    });
+                }
+            }
+            
+            const name = document.getElementById('achievementName');
+            const icon = document.getElementById('achievementIcon');
+            const description = document.getElementById('achievementDescription');
+            const condition = document.getElementById('achievementCondition');
+            const value = document.getElementById('achievementValue');
+            
+            if (name) name.value = achievement.name;
+            if (icon) icon.value = achievement.icon || '';
+            if (description) description.value = achievement.description || '';
+            if (condition) {
+                condition.value = achievement.condition;
+                toggleAchievementValueGroup();
+            }
+            if (value) value.value = achievement.value || '';
+            
+            // 滚动到表单
+            if (form) {
+                form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
+
+        // 删除成就
+        function deleteAchievement(id) {
+            if (!confirm('确定要删除这个成就吗？')) return;
+            
+            const achievements = JSON.parse(localStorage.getItem('gameAchievements') || '[]');
+            const filtered = achievements.filter(a => a.id !== id);
+            localStorage.setItem('gameAchievements', JSON.stringify(filtered));
+            loadAchievements();
+            showMessage('成就已删除！', 'success');
+        }
+
+        // 取消成就表单
+        function cancelAchievementForm() {
+            const form = document.getElementById('achievementForm');
+            if (form) {
+                form.style.display = 'none';
+            }
+            editingAchievementId = null;
+            clearAchievementForm();
+        }
+
+        // ========== 关系类型管理 ==========
+        let editingRelationshipId = null;
+
+        // 初始化默认关系类型
+        function initDefaultRelationships() {
+            const relationships = JSON.parse(localStorage.getItem('friendRelationships') || '[]');
+            if (relationships.length === 0) {
+                const defaultRelationships = [
+                    { id: Date.now(), name: '好友', icon: '👫', description: '普通好友' },
+                    { id: Date.now() + 1, name: '闺蜜', icon: '💕', description: '最好的朋友' },
+                    { id: Date.now() + 2, name: '恋人', icon: '💑', description: '恋爱关系' },
+                    { id: Date.now() + 3, name: '兄弟', icon: '👬', description: '兄弟关系' },
+                    { id: Date.now() + 4, name: '师徒', icon: '👨‍🏫', description: '师徒关系' }
+                ];
+                localStorage.setItem('friendRelationships', JSON.stringify(defaultRelationships));
+            }
+        }
+
+        // 加载关系类型列表
+        function loadRelationships() {
+            initDefaultRelationships();
+            const relationships = JSON.parse(localStorage.getItem('friendRelationships') || '[]');
+            const list = document.getElementById('relationshipsList');
+            if (!list) return;
+            
+            list.innerHTML = '';
+            if (relationships.length === 0) {
+                list.innerHTML = '<p style="color: #999; grid-column: 1/-1;">暂无关系类型</p>';
+                return;
+            }
+            
+            relationships.forEach(relationship => {
+                const card = document.createElement('div');
+                card.className = 'config-card';
+                card.style.cssText = 'padding: 15px; text-align: center;';
+                card.innerHTML = `
+                    <div style="font-size: 3em; margin-bottom: 10px;">${relationship.icon || '👤'}</div>
+                    <div style="font-size: 1.2em; font-weight: bold; margin-bottom: 5px; color: #667eea;">${relationship.name}</div>
+                    <div style="color: #666; font-size: 0.9em; margin-bottom: 15px;">${relationship.description || ''}</div>
+                    <div style="display: flex; gap: 5px; justify-content: center;">
+                        <button class="btn" onclick="editRelationship(${relationship.id})" style="padding: 5px 15px; font-size: 0.9em; background: #667eea;">编辑</button>
+                        <button class="btn" onclick="deleteRelationship(${relationship.id})" style="padding: 5px 15px; font-size: 0.9em; background: #dc3545;">删除</button>
+                    </div>
+                `;
+                list.appendChild(card);
+            });
+        }
+
+        // 显示关系类型表单
+        function showRelationshipForm() {
+            editingRelationshipId = null;
+            const form = document.getElementById('relationshipForm');
+            const formTitle = document.getElementById('relationshipFormTitle');
+            if (form) {
+                form.style.display = 'block';
+            }
+            if (formTitle) {
+                formTitle.textContent = '添加关系类型';
+            }
+            // 清空表单
+            const name = document.getElementById('relationshipName');
+            const icon = document.getElementById('relationshipIcon');
+            const description = document.getElementById('relationshipDescription');
+            if (name) name.value = '';
+            if (icon) icon.value = '';
+            if (description) description.value = '';
+            // 滚动到表单
+            if (form) {
+                form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
+
+        // 保存关系类型
+        function saveRelationship() {
+            const name = document.getElementById('relationshipName');
+            const icon = document.getElementById('relationshipIcon');
+            const description = document.getElementById('relationshipDescription');
+            
+            if (!name || !name.value.trim()) {
+                showMessage('请输入关系名称！', 'error');
+                return;
+            }
+            
+            const relationships = JSON.parse(localStorage.getItem('friendRelationships') || '[]');
+            
+            if (editingRelationshipId) {
+                // 编辑
+                const index = relationships.findIndex(r => r.id === editingRelationshipId);
+                if (index !== -1) {
+                    relationships[index] = {
+                        id: editingRelationshipId,
+                        name: name.value.trim(),
+                        icon: icon?.value || '👤',
+                        description: description?.value || ''
+                    };
+                }
+            } else {
+                // 新增
+                relationships.push({
+                    id: Date.now(),
+                    name: name.value.trim(),
+                    icon: icon?.value || '👤',
+                    description: description?.value || ''
+                });
+            }
+            
+            localStorage.setItem('friendRelationships', JSON.stringify(relationships));
+            loadRelationships();
+            cancelRelationshipForm();
+            showMessage('关系类型已保存！', 'success');
+        }
+
+        // 编辑关系类型
+        function editRelationship(id) {
+            const relationships = JSON.parse(localStorage.getItem('friendRelationships') || '[]');
+            const relationship = relationships.find(r => r.id === id);
+            if (!relationship) return;
+            
+            editingRelationshipId = id;
+            const form = document.getElementById('relationshipForm');
+            const formTitle = document.getElementById('relationshipFormTitle');
+            if (form) {
+                form.style.display = 'block';
+            }
+            if (formTitle) {
+                formTitle.textContent = '编辑关系类型';
+            }
+            
+            const name = document.getElementById('relationshipName');
+            const icon = document.getElementById('relationshipIcon');
+            const description = document.getElementById('relationshipDescription');
+            
+            if (name) name.value = relationship.name;
+            if (icon) icon.value = relationship.icon || '';
+            if (description) description.value = relationship.description || '';
+            
+            // 滚动到表单
+            if (form) {
+                form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
+
+        // 删除关系类型
+        function deleteRelationship(id) {
+            if (!confirm('确定要删除这个关系类型吗？删除后，使用此关系类型的好友关系将变为"好友"')) return;
+            
+            const relationships = JSON.parse(localStorage.getItem('friendRelationships') || '[]');
+            const deletedRelationship = relationships.find(r => r.id === id);
+            const filtered = relationships.filter(r => r.id !== id);
+            localStorage.setItem('friendRelationships', JSON.stringify(filtered));
+            
+            // 更新所有用户的好友关系，将被删除的关系类型改为"好友"
+            if (deletedRelationship) {
+                const users = JSON.parse(localStorage.getItem('whackAMoleUsers') || '[]');
+                users.forEach(user => {
+                    if (user.friends && Array.isArray(user.friends)) {
+                        user.friends.forEach((friend, index) => {
+                            if (typeof friend === 'object' && friend.relationshipType === deletedRelationship.name) {
+                                user.friends[index].relationshipType = '好友';
+                            }
+                        });
+                    }
+                });
+                localStorage.setItem('whackAMoleUsers', JSON.stringify(users));
+            }
+            
+            loadRelationships();
+            showMessage('关系类型已删除！', 'success');
+        }
+
+        // 取消关系类型表单
+        function cancelRelationshipForm() {
+            editingRelationshipId = null;
+            const form = document.getElementById('relationshipForm');
+            if (form) {
+                form.style.display = 'none';
+            }
+            // 清空表单
+            const name = document.getElementById('relationshipName');
+            const icon = document.getElementById('relationshipIcon');
+            const description = document.getElementById('relationshipDescription');
+            if (name) name.value = '';
+            if (icon) icon.value = '';
+            if (description) description.value = '';
+        }
+
+        // 初始化成就表单事件
+        document.addEventListener('DOMContentLoaded', function() {
+            const conditionSelect = document.getElementById('achievementCondition');
+            if (conditionSelect) {
+                conditionSelect.addEventListener('change', toggleAchievementValueGroup);
+            }
+            
+            // 初始化加载成就列表
+            if (typeof loadAchievements === 'function') {
+                setTimeout(loadAchievements, 100);
+            }
+        });
+
+    </script>
+</body>
+</html>

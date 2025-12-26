@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>双人打地鼠游戏</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Microsoft YaHei', 'Arial', sans-serif;
+            background: linear-gradient(135deg, #ffeaa7 0%, #fdcb6e 25%, #e17055 50%, #d63031 75%, #e84393 100%);
+            background-size: 400% 400%;
+            background-attachment: fixed;
+            animation: gradientFlow 15s ease infinite;
+            min-height: 100vh;
+            padding: 20px;
+            color: #2d3436;
+            position: relative;
+            overflow-x: hidden;
+        }
+        
+        @keyframes gradientFlow {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .multiplayer-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .game-header {
+            text-align: center;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .game-header h1 {
+            font-size: 2em;
+            background: linear-gradient(135deg, #e17055 0%, #d63031 50%, #e84393 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+        }
+
+        .total-score {
+            font-size: 1.5em;
+            color: #d63031;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .players-info {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 15px;
+        }
+
+        .player-info {
+            text-align: center;
+            padding: 10px 20px;
+            background: linear-gradient(135deg, rgba(255, 234, 167, 0.8) 0%, rgba(253, 203, 110, 0.8) 100%);
+            border-radius: 15px;
+            min-width: 150px;
+        }
+
+        .player-info .player-name {
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+
+        .player-info .player-score {
+            font-size: 1.2em;
+            color: #d63031;
+            font-weight: bold;
+        }
+
+        .game-areas {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .player-game-area {
+            flex: 1;
+            min-width: 400px;
+            max-width: 600px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            position: relative;
+        }
+
+        .player-game-area.opponent {
+            opacity: 0.9;
+        }
+
+        .player-label {
+            text-align: center;
+            font-size: 1.3em;
+            font-weight: bold;
+            margin-bottom: 15px;
+            padding: 10px;
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.2) 0%, rgba(116, 185, 255, 0.2) 100%);
+            border-radius: 10px;
+        }
+
+        .player-label.you {
+            color: #667eea;
+        }
+
+        .player-label.opponent {
+            color: #e17055;
+        }
+
+        .game-board {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            grid-template-rows: repeat(3, 1fr);
+            gap: 10px;
+            width: 100%;
+            aspect-ratio: 1;
+            padding: 10px;
+            background: rgba(255, 250, 240, 0.5);
+            border-radius: 15px;
+        }
+
+        .hole {
+            position: relative;
+            background: radial-gradient(circle at center, #8b4513 0%, #654321 100%);
+            border-radius: 50%;
+            overflow: hidden;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+        }
+
+        .hole:hover {
+            transform: scale(1.05);
+        }
+
+        .hole::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 80%;
+            height: 80%;
+            background: radial-gradient(circle, rgba(0, 0, 0, 0.3) 0%, transparent 70%);
+            border-radius: 50%;
+        }
+
+        .mole {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80%;
+            height: 80%;
+            background: #8B4513;
+            border-radius: 50% 50% 0 0;
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+            z-index: 2;
+        }
+
+        .mole.up {
+            transform: translateX(-50%) translateY(-60%);
+        }
+
+        .mole.super {
+            background: #FFD700;
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.6);
+        }
+
+        .mole.bad {
+            background: #8B0000;
+        }
+
+        .mole.hit {
+            animation: hitAnimation 0.5s ease;
+        }
+
+        .mole.dizzy {
+            animation: dizzyAnimation 0.3s ease;
+        }
+
+        @keyframes hitAnimation {
+            0%, 100% { transform: translateX(-50%) translateY(-60%) scale(1); }
+            50% { transform: translateX(-50%) translateY(-60%) scale(0.8) rotate(10deg); }
+        }
+
+        @keyframes dizzyAnimation {
+            0%, 100% { transform: translateX(-50%) translateY(-60%) rotate(0deg); }
+            25% { transform: translateX(-50%) translateY(-60%) rotate(-10deg); }
+            75% { transform: translateX(-50%) translateY(-60%) rotate(10deg); }
+        }
+
+        .opponent-hit-indicator {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        .opponent-hit-indicator.active {
+            animation: opponentHitPulse 0.6s ease;
+        }
+
+        @keyframes opponentHitPulse {
+            0% {
+                box-shadow: 0 0 0 0 rgba(102, 126, 234, 0.7);
+            }
+            50% {
+                box-shadow: 0 0 0 20px rgba(102, 126, 234, 0);
+            }
+            100% {
+                box-shadow: 0 0 0 0 rgba(102, 126, 234, 0);
+            }
+        }
+
+        .game-controls {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            font-size: 1.1em;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .timer {
+            text-align: center;
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #d63031;
+            margin: 15px 0;
+        }
+
+        .waiting-message {
+            text-align: center;
+            padding: 20px;
+            background: rgba(255, 234, 167, 0.9);
+            border-radius: 15px;
+            margin: 20px 0;
+            font-size: 1.1em;
+            color: #e17055;
+        }
+
+        @media (max-width: 900px) {
+            .game-areas {
+                flex-direction: column;
+            }
+            
+            .player-game-area {
+                min-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="multiplayer-container">
+        <div class="game-header">
+            <h1>🎮 双人打地鼠</h1>
+            <div class="total-score">
+                总积分: <span id="totalScore">0</span>
+            </div>
+            <div class="players-info">
+                <div class="player-info">
+                    <div class="player-name" id="player1Name">玩家1</div>
+                    <div class="player-score">积分: <span id="player1Score">0</span></div>
+                </div>
+                <div class="player-info">
+                    <div class="player-name" id="player2Name">玩家2</div>
+                    <div class="player-score">积分: <span id="player2Score">0</span></div>
+                </div>
+            </div>
+            <div class="timer" id="timer">60</div>
+            <div class="game-controls">
+                <button class="btn" id="startBtn" onclick="startMultiplayerGame()">开始游戏</button>
+                <button class="btn" id="backBtn" onclick="window.location.href='user-center.html'" style="background: linear-gradient(135deg, #6c757d 0%, #5a6268 100%); margin-left: 10px;">返回</button>
+            </div>
+        </div>
+
+        <div id="waitingMessage" class="waiting-message" style="display: none;">
+            等待好友加入游戏...
+        </div>
+
+        <div class="game-areas" id="gameAreas">
+            <div class="player-game-area" id="player1Area">
+                <div class="player-label you" id="player1Label">你</div>
+                <div class="game-board" id="player1Board"></div>
+            </div>
+            <div class="player-game-area opponent" id="player2Area">
+                <div class="player-label opponent" id="player2Label">好友</div>
+                <div class="game-board" id="player2Board"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 双人游戏状态
+        let multiplayerState = {
+            gameId: null,
+            playerId: null,
+            opponentId: null,
+            gameRunning: false,
+            player1Score: 0,
+            player2Score: 0,
+            timeLeft: 60,
+            timer: null,
+            moleTimers: { player1: [], player2: [] }
+        };
+
+        // 获取当前用户
+        const currentUser = JSON.parse(localStorage.getItem('whackAMoleCurrentUser') || 'null');
+        if (!currentUser) {
+            alert('请先登录！');
+            window.location.href = 'login.html';
+        }
+
+        // 初始化
+        function init() {
+            // 从URL获取参数
+            const urlParams = new URLSearchParams(window.location.search);
+            const friendUsername = urlParams.get('friend');
+            const gameId = urlParams.get('gameId');
+
+            if (gameId) {
+                // 加入已有游戏
+                multiplayerState.gameId = gameId;
+                multiplayerState.opponentId = friendUsername;
+                joinGame(gameId, friendUsername);
+            } else if (friendUsername) {
+                // 创建新游戏
+                createGame(friendUsername);
+            } else {
+                // 显示选择好友界面
+                showFriendSelector();
+            }
+
+            // 创建游戏板
+            createGameBoards();
+
+            // 监听游戏状态变化
+            window.addEventListener('storage', handleStorageChange);
+            
+            // 定期同步游戏状态
+            setInterval(syncGameState, 500);
+        }
+
+        // 显示好友选择界面
+        function showFriendSelector() {
+            const users = JSON.parse(localStorage.getItem('whackAMoleUsers') || '[]');
+            const currentUserData = users.find(u => u.username === currentUser.username);
+            
+            if (!currentUserData || !currentUserData.friends || currentUserData.friends.length === 0) {
+                alert('您还没有好友，请先添加好友！');
+                window.location.href = 'user-center.html';
+                return;
+            }
+
+            let html = '<div style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.7); z-index: 10000; display: flex; align-items: center; justify-content: center;">';
+            html += '<div style="background: white; padding: 30px; border-radius: 20px; max-width: 500px; width: 90%; max-height: 80vh; overflow-y: auto;">';
+            html += '<h2 style="margin-bottom: 20px; text-align: center;">选择好友进行双人游戏</h2>';
+            html += '<div style="display: flex; flex-direction: column; gap: 10px;">';
+            
+            currentUserData.friends.forEach(friend => {
+                const friendUsername = typeof friend === 'string' ? friend : friend.username;
+                html += `<button class="btn" onclick="selectFriend('${friendUsername}')" style="text-align: left; padding: 15px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">${friendUsername}</button>`;
+            });
+            
+            html += '</div>';
+            html += '<button class="btn" onclick="document.getElementById(\'friendSelector\').remove()" style="margin-top: 20px; background: #6c757d;">取消</button>';
+            html += '</div></div>';
+            
+            const selector = document.createElement('div');
+            selector.id = 'friendSelector';
+            selector.innerHTML = html;
+            document.body.appendChild(selector);
+        }
+
+        // 选择好友
+        function selectFriend(friendUsername) {
+            document.getElementById('friendSelector').remove();
+            createGame(friendUsername);
+        }
+
+        // 创建游戏
+        function createGame(friendUsername) {
+            const gameId = `multiplayer_${Date.now()}_${currentUser.username}_${friendUsername}`;
+            multiplayerState.gameId = gameId;
+            multiplayerState.playerId = currentUser.username;
+            multiplayerState.opponentId = friendUsername;
+
+            // 初始化游戏状态
+            const gameState = {
+                gameId: gameId,
+                player1: currentUser.username,
+                player2: friendUsername,
+                player1Score: 0,
+                player2Score: 0,
+                gameRunning: false,
+                timeLeft: 60,
+                player1Moles: [],
+                player2Moles: [],
+                player1Hits: [],
+                player2Hits: []
+            };
+
+            localStorage.setItem(`multiplayer_${gameId}`, JSON.stringify(gameState));
+            localStorage.setItem(`multiplayer_${gameId}_updated`, Date.now().toString());
+
+            // 更新玩家名称显示
+            document.getElementById('player1Name').textContent = currentUser.username;
+            document.getElementById('player2Name').textContent = friendUsername;
+        }
+
+        // 加入游戏
+        function joinGame(gameId, friendUsername) {
+            multiplayerState.gameId = gameId;
+            multiplayerState.playerId = currentUser.username;
+            multiplayerState.opponentId = friendUsername;
+
+            const gameState = getGameState();
+            if (gameState) {
+                document.getElementById('player1Name').textContent = gameState.player1;
+                document.getElementById('player2Name').textContent = gameState.player2;
+            }
+        }
+
+        // 获取游戏状态
+        function getGameState() {
+            if (!multiplayerState.gameId) return null;
+            const stateStr = localStorage.getItem(`multiplayer_${multiplayerState.gameId}`);
+            return stateStr ? JSON.parse(stateStr) : null;
+        }
+
+        // 更新游戏状态
+        function updateGameState(updates) {
+            const state = getGameState();
+            if (!state) return;
+            
+            Object.assign(state, updates);
+            localStorage.setItem(`multiplayer_${multiplayerState.gameId}`, JSON.stringify(state));
+            localStorage.setItem(`multiplayer_${multiplayerState.gameId}_updated`, Date.now().toString());
+        }
+
+        // 创建游戏板
+        function createGameBoards() {
+            const board1 = document.getElementById('player1Board');
+            const board2 = document.getElementById('player2Board');
+            
+            for (let i = 0; i < 9; i++) {
+                const hole1 = document.createElement('div');
+                hole1.className = 'hole';
+                hole1.dataset.index = i;
+                hole1.dataset.player = 'player1';
+                hole1.onclick = (e) => handleMoleClick(e, 'player1');
+                board1.appendChild(hole1);
+
+                const hole2 = document.createElement('div');
+                hole2.className = 'hole';
+                hole2.dataset.index = i;
+                hole2.dataset.player = 'player2';
+                board2.appendChild(hole2);
+
+                // 添加对手击中指示器
+                const indicator = document.createElement('div');
+                indicator.className = 'opponent-hit-indicator';
+                hole2.appendChild(indicator);
+            }
+        }
+
+        // 开始双人游戏
+        function startMultiplayerGame() {
+            const state = getGameState();
+            if (!state) {
+                alert('游戏状态错误，请重新创建游戏！');
+                return;
+            }
+
+            if (state.gameRunning) {
+                alert('游戏已在进行中！');
+                return;
+            }
+
+            // 只有创建者可以开始游戏
+            if (state.player1 !== currentUser.username) {
+                alert('只有游戏创建者可以开始游戏！');
+                return;
+            }
+
+            updateGameState({
+                gameRunning: true,
+                timeLeft: 60,
+                player1Score: 0,
+                player2Score: 0,
+                player1Moles: [],
+                player2Moles: [],
+                player1Hits: [],
+                player2Hits: []
+            });
+
+            multiplayerState.gameRunning = true;
+            document.getElementById('startBtn').disabled = true;
+            document.getElementById('waitingMessage').style.display = 'none';
+
+            startGameTimer();
+            startMoleSpawning();
+        }
+
+        // 游戏计时器
+        function startGameTimer() {
+            multiplayerState.timer = setInterval(() => {
+                const state = getGameState();
+                if (!state || !state.gameRunning) {
+                    clearInterval(multiplayerState.timer);
+                    return;
+                }
+
+                state.timeLeft--;
+                updateGameState({ timeLeft: state.timeLeft });
+                document.getElementById('timer').textContent = state.timeLeft;
+
+                if (state.timeLeft <= 0) {
+                    endGame();
+                }
+            }, 1000);
+        }
+
+        // 生成地鼠
+        function startMoleSpawning() {
+            const spawnMole = (player) => {
+                const state = getGameState();
+                if (!state || !state.gameRunning) return;
+
+                const board = document.getElementById(`${player}Board`);
+                const holes = board.querySelectorAll('.hole');
+                const randomHole = holes[Math.floor(Math.random() * holes.length)];
+                
+                // 检查是否已有地鼠
+                if (randomHole.querySelector('.mole')) return;
+
+                const mole = document.createElement('div');
+                mole.className = 'mole';
+                
+                // 随机类型
+                const rand = Math.random();
+                if (rand < 0.1) {
+                    mole.classList.add('super');
+                } else if (rand < 0.2) {
+                    mole.classList.add('bad');
+                }
+
+                randomHole.appendChild(mole);
+                
+                // 地鼠出现
+                setTimeout(() => {
+                    mole.classList.add('up');
+                }, 100);
+
+                // 记录地鼠
+                const moleData = {
+                    player: player,
+                    holeIndex: parseInt(randomHole.dataset.index),
+                    type: mole.classList.contains('super') ? 'super' : (mole.classList.contains('bad') ? 'bad' : 'normal'),
+                    timestamp: Date.now()
+                };
+
+                if (player === 'player1') {
+                    state.player1Moles.push(moleData);
+                } else {
+                    state.player2Moles.push(moleData);
+                }
+                updateGameState(state);
+
+                // 地鼠消失
+                const disappearTime = mole.classList.contains('super') ? 3000 : (mole.classList.contains('bad') ? 2000 : 2500);
+                setTimeout(() => {
+                    if (mole.parentNode && mole.classList.contains('up')) {
+                        mole.classList.remove('up');
+                        setTimeout(() => {
+                            if (mole.parentNode) {
+                                mole.remove();
+                            }
+                        }, 300);
+                    }
+                }, disappearTime);
+            };
+
+            // 为两个玩家生成地鼠
+            setInterval(() => {
+                if (multiplayerState.gameRunning) {
+                    spawnMole('player1');
+                    spawnMole('player2');
+                }
+            }, 1500);
+        }
+
+        // 处理点击地鼠
+        function handleMoleClick(e, player) {
+            if (player !== 'player1' || !multiplayerState.gameRunning) return;
+
+            const hole = e.target.closest('.hole');
+            if (!hole) return;
+
+            const mole = hole.querySelector('.mole');
+            if (!mole || !mole.classList.contains('up')) {
+                // 未击中，扣分
+                updatePlayerScore('player1', -5);
+                return;
+            }
+
+            // 击中地鼠
+            const isBad = mole.classList.contains('bad');
+            const isSuper = mole.classList.contains('super');
+            
+            mole.classList.add('dizzy');
+            setTimeout(() => {
+                mole.classList.remove('dizzy');
+                mole.classList.add('hit');
+            }, 200);
+
+            // 计算分数
+            let score = 0;
+            if (isBad) {
+                score = -15;
+            } else if (isSuper) {
+                score = 30;
+            } else {
+                score = 10;
+            }
+
+            updatePlayerScore('player1', score);
+
+            // 记录击中
+            const hitData = {
+                player: 'player1',
+                holeIndex: parseInt(hole.dataset.index),
+                score: score,
+                timestamp: Date.now()
+            };
+
+            const state = getGameState();
+            state.player1Hits.push(hitData);
+            updateGameState(state);
+
+            // 移除地鼠
+            setTimeout(() => {
+                if (mole.parentNode) {
+                    mole.remove();
+                }
+            }, 500);
+        }
+
+        // 更新玩家分数
+        function updatePlayerScore(player, scoreChange) {
+            const state = getGameState();
+            if (!state) return;
+
+            if (player === 'player1') {
+                state.player1Score = Math.max(0, state.player1Score + scoreChange);
+            } else {
+                state.player2Score = Math.max(0, state.player2Score + scoreChange);
+            }
+
+            updateGameState(state);
+            updateScoreDisplay();
+        }
+
+        // 更新分数显示
+        function updateScoreDisplay() {
+            const state = getGameState();
+            if (!state) return;
+
+            document.getElementById('player1Score').textContent = state.player1Score;
+            document.getElementById('player2Score').textContent = state.player2Score;
+            document.getElementById('totalScore').textContent = state.player1Score + state.player2Score;
+        }
+
+        // 处理存储变化（实时同步）
+        function handleStorageChange(e) {
+            if (!e.key || !e.key.startsWith(`multiplayer_${multiplayerState.gameId}`)) return;
+            if (e.key === `multiplayer_${multiplayerState.gameId}_updated`) {
+                syncGameState();
+            }
+        }
+
+        // 同步游戏状态
+        function syncGameState() {
+            const state = getGameState();
+            if (!state) return;
+
+            // 更新分数
+            updateScoreDisplay();
+
+            // 更新计时器
+            document.getElementById('timer').textContent = state.timeLeft;
+
+            // 同步对手的地鼠
+            if (multiplayerState.playerId === state.player1) {
+                syncOpponentMoles('player2', state.player2Moles);
+                syncOpponentHits('player2', state.player2Hits);
+            } else {
+                syncOpponentMoles('player1', state.player1Moles);
+                syncOpponentHits('player1', state.player1Hits);
+            }
+
+            // 同步游戏状态
+            if (state.gameRunning !== multiplayerState.gameRunning) {
+                multiplayerState.gameRunning = state.gameRunning;
+                if (state.gameRunning) {
+                    document.getElementById('startBtn').disabled = true;
+                    document.getElementById('waitingMessage').style.display = 'none';
+                    if (!multiplayerState.timer) {
+                        startGameTimer();
+                        startMoleSpawning();
+                    }
+                }
+            }
+
+            if (state.timeLeft <= 0 && multiplayerState.gameRunning) {
+                endGame();
+            }
+        }
+
+        // 同步对手的地鼠
+        function syncOpponentMoles(player, moles) {
+            const board = document.getElementById(`${player}Board`);
+            const holes = board.querySelectorAll('.hole');
+            
+            // 清除现有地鼠
+            holes.forEach(hole => {
+                const mole = hole.querySelector('.mole');
+                if (mole) mole.remove();
+            });
+
+            // 显示最新的地鼠（最近5秒内的）
+            const now = Date.now();
+            moles.forEach(moleData => {
+                if (now - moleData.timestamp < 5000) {
+                    const hole = holes[moleData.holeIndex];
+                    if (hole && !hole.querySelector('.mole')) {
+                        const mole = document.createElement('div');
+                        mole.className = 'mole';
+                        if (moleData.type === 'super') mole.classList.add('super');
+                        if (moleData.type === 'bad') mole.classList.add('bad');
+                        hole.appendChild(mole);
+                        setTimeout(() => {
+                            mole.classList.add('up');
+                        }, 100);
+                    }
+                }
+            });
+        }
+
+        // 同步对手的击中
+        let lastSyncedHits = { player1: [], player2: [] };
+        function syncOpponentHits(player, hits) {
+            const board = document.getElementById(`${player}Board`);
+            const holes = board.querySelectorAll('.hole');
+            
+            // 找出新的击中
+            const lastHits = lastSyncedHits[player] || [];
+            const newHits = hits.filter(hit => 
+                !lastHits.some(lh => lh.timestamp === hit.timestamp)
+            );
+
+            newHits.forEach(hit => {
+                const hole = holes[hit.holeIndex];
+                if (hole) {
+                    const indicator = hole.querySelector('.opponent-hit-indicator');
+                    if (indicator) {
+                        indicator.classList.add('active');
+                        setTimeout(() => {
+                            indicator.classList.remove('active');
+                        }, 600);
+                    }
+                }
+            });
+
+            lastSyncedHits[player] = hits;
+        }
+
+        // 结束游戏
+        function endGame() {
+            multiplayerState.gameRunning = false;
+            if (multiplayerState.timer) {
+                clearInterval(multiplayerState.timer);
+                multiplayerState.timer = null;
+            }
+
+            const state = getGameState();
+            if (state) {
+                updateGameState({ gameRunning: false });
+            }
+
+            const totalScore = state.player1Score + state.player2Score;
+            alert(`游戏结束！\n总积分: ${totalScore}\n${state.player1}: ${state.player1Score}分\n${state.player2}: ${state.player2Score}分`);
+            
+            document.getElementById('startBtn').disabled = false;
+        }
+
+        // 初始化
+        init();
+    </script>
+</body>
+</html>
+
